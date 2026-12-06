@@ -1,0 +1,80 @@
+{
+  "rows": [
+    {
+      "title": "SCAP 설치",
+      "date": "1945",
+      "archive": "NARA",
+      "importance": 2,
+      "_id": "5e55c964caf29be1",
+      "_createdAt": "2026-03-15T08:55:28.685Z",
+      "_updatedAt": "2026-03-15T08:55:28.685Z"
+    },
+    {
+      "title": "한국전쟁 발발",
+      "date": "1950",
+      "archive": "NARA",
+      "importance": 3,
+      "_id": "5001d810a149c697",
+      "_createdAt": "2026-03-15T08:55:28.686Z",
+      "_updatedAt": "2026-03-15T08:55:28.686Z"
+    },
+    {
+      "title": "인천상륙작전",
+      "date": "1950",
+      "archive": "NARA",
+      "importance": 2.5,
+      "_id": "9b9b5c54671b2c05",
+      "_createdAt": "2026-03-15T08:55:28.687Z",
+      "_updatedAt": "2026-03-15T08:55:28.687Z"
+    },
+    {
+      "title": "정전 협정",
+      "date": "1953",
+      "archive": "TNA",
+      "importance": 3,
+      "_id": "18e78a3f31df871d",
+      "_createdAt": "2026-03-15T08:55:28.687Z",
+      "_updatedAt": "2026-03-15T08:55:28.687Z"
+    },
+    {
+      "title": "국가재건최고회의",
+      "date": "1961",
+      "archive": "KNA",
+      "importance": 1.5,
+      "_id": "a6ac5a9b5be9a5a9",
+      "_createdAt": "2026-03-15T08:55:28.688Z",
+      "_updatedAt": "2026-03-15T08:55:28.688Z"
+    },
+    {
+      "title": "공공기록물관리법",
+      "date": "1999",
+      "archive": "KNA",
+      "importance": 2,
+      "_id": "709cae579e12a789",
+      "_createdAt": "2026-03-15T08:55:28.688Z",
+      "_updatedAt": "2026-03-15T08:55:28.688Z"
+    },
+    {
+      "title": "JACAR 기록 공개",
+      "date": "2005",
+      "archive": "JACAR",
+      "importance": 1,
+      "_id": "0f3e7bacfcdad50b",
+      "_createdAt": "2026-03-15T08:55:28.689Z",
+      "_updatedAt": "2026-03-15T08:55:28.689Z"
+    },
+    {
+      "title": "NARA 비밀해제",
+      "date": "2010",
+      "archive": "NARA",
+      "importance": 1.2,
+      "_id": "5b6a372336249005",
+      "_createdAt": "2026-03-15T08:55:28.725Z",
+      "_updatedAt": "2026-03-15T08:55:28.725Z"
+    }
+  ],
+  "meta": {
+    "created": "2026-03-15T08:55:28.685Z",
+    "count": 8
+  }
+}

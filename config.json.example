@@ -1,0 +1,47 @@
+{
+  "_comment": "config.json — NARA-CLAW 설정 파일. 이 파일을 config.json으로 복사하고 값을 채워주세요.",
+
+  "server": {
+    "port": 18789,
+    "host": "127.0.0.1"
+  },
+
+  "anthropic": {
+    "apiKey": "sk-ant-YOUR_API_KEY_HERE",
+    "model": "claude-sonnet-4-6",
+    "useVision": true
+  },
+
+  "telegram": {
+    "token": "YOUR_BOT_TOKEN_HERE",
+    "chatId": "YOUR_CHAT_ID_HERE"
+  },
+
+  "webhook": {
+    "token": "your-super-secret-webhook-token-change-this",
+    "enabled": true
+  },
+
+  "cron": {
+    "morningBriefing":  "0 8 * * *",
+    "devLog":           "0 18 * * 1-5",
+    "weeklyAnalysis":   "0 9 * * 1",
+    "multiAgentDaily":  "0 9 * * 1-5",
+    "archiveSearch":    "0 10 * * 2"
+  },
+
+  "mcp": {
+    "servers": [
+      { "name": "nara-excavation", "port": 3001 },
+      { "name": "nara-vision",     "port": 3002 },
+      { "name": "nara-search",     "port": 3003 },
+      { "name": "nara-media",      "port": 3004 },
+      { "name": "nara-data",       "port": 3005 }
+    ]
+  },
+
+  "cctv": {
+    "alertThreshold": 80,
+    "locations": ["열람실A", "열람실B", "서고1층", "서고2층", "출입구"]
+  }
+}

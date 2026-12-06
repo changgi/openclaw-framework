@@ -1,0 +1,59 @@
+{
+  "_comment": [
+    "Claude Code settings.json — NARA-CLAW 훅 등록",
+    "",
+    "설치 위치 (선택 중 하나):",
+    "  프로젝트별: <프로젝트루트>/.claude/settings.json",
+    "  전역:      ~/.claude/settings.json",
+    "",
+    "NARA_CLAW_DIR을 실제 설치 경로로 교체하세요.",
+    "",
+    "훅 동작:",
+    "  preToolUse  — 각 도구 실행 전 (WORKSPACE.md 컨텍스트 주입)",
+    "  postSession — 세션 종료 시 MEMORY.md 자동 업데이트",
+    "",
+    "적용 후 Claude Code 재시작: claude --reload",
+    "훅 테스트: node NARA_CLAW_DIR/hooks/session-hook.js pre"
+  ],
+
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node NARA_CLAW_DIR/hooks/session-hook.js post"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node NARA_CLAW_DIR/hooks/session-hook.js post"
+          }
+        ]
+      }
+    ]
+  },
+
+  "permissions": {
+    "allow": [
+      "Bash(node:*)",
+      "Bash(npm:*)",
+      "Bash(curl:*)",
+      "Read(NARA_CLAW_DIR/**)",
+      "Write(NARA_CLAW_DIR/workspace/**)",
+      "Write(NARA_CLAW_DIR/logs/**)"
+    ]
+  },
+
+  "_setup_commands": {
+    "install_global": "cp claude-settings.json ~/.claude/settings.json",
+    "install_project": "mkdir -p .claude && cp claude-settings.json .claude/settings.json",
+    "verify": "claude --print 'MEMORY.md 내용 보여줘' 2>&1 | head -5"
+  }
+}

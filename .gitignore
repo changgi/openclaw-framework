@@ -1,0 +1,30 @@
+# 보안 — 절대 커밋 금지
+config.json
+.env
+
+# 런타임 데이터
+node_modules/
+logs/
+sessions/
+output/
+data/wal/
+certificates/
+hwpx-inbox/
+transfer-output/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/settings.json
+.idea/
+
+# 임시
+*.pid-*
+*.log
+*.tmp
+!data/*.json
+
+# 공개 이관 시 제외 (2026-12-06)
+*.log

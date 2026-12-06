@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenClaw — 내 PC에서 도는 AI 에이전트 게이트웨이</title>
+<meta name="description" content="Node.js 에이전트 게이트웨이 + MCP 서버 5개 + 텔레그램 + 웹 대시보드. Windows·macOS·Linux에서 한 줄로 설치하는 기록관리 에이전트 런타임.">
+<meta name="color-scheme" content="light">
+<meta property="og:title" content="OpenClaw Framework (nara-claw v1.0.0)">
+<meta property="og:description" content="Node.js 에이전트 게이트웨이 + MCP 서버 5개 + 텔레그램 + 웹 대시보드. Windows·macOS·Linux에서 한 줄로 설치하는 기록관리 에이전트 런타임.">
+<meta property="og:type" content="website">
+
+<style>
+:root{
+  --paper:#f6f4ee; --paper-2:#efede5; --card:#ffffff; --ink:#15171c; --ink-2:#3c4250;
+  --muted:#525a68; --line:#dcd9cf; --accent:#a63a26; --accent-ink:#ffffff;
+  --accent-soft:#f6ddd6; --radius:16px; --shadow:0 18px 50px -24px rgba(21,23,28,.45);
+  --space-1:8px; --space-2:14px; --space-3:22px; --space-4:34px; --space-5:56px; --space-6:88px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);
+  font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;
+  font-size:17px;line-height:1.75;letter-spacing:-.01em;-webkit-font-smoothing:antialiased}
+img{max-width:100%;height:auto}
+a{color:inherit}
+.skip{position:absolute;left:-9999px;top:0;background:var(--ink);color:#fff;padding:14px 20px;z-index:50}
+.skip:focus{left:12px;top:12px}
+.wrap{width:min(1160px,100% - 40px);margin-inline:auto}
+/* ── 상단 바 ─────────────────────────────────────────── */
+.topbar{position:sticky;top:0;z-index:20;background:rgba(246,244,238,.94);
+  border-bottom:1px solid var(--line);backdrop-filter:saturate(140%) blur(6px)}
+.topbar .wrap{display:flex;align-items:center;gap:var(--space-2);justify-content:space-between;min-height:68px}
+.brand{display:inline-flex;align-items:center;gap:12px;min-height:44px;font-weight:800;letter-spacing:-.02em;text-decoration:none}
+.brand .mark{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:10px;
+  background:var(--accent);color:var(--accent-ink);font-size:15px;font-weight:800}
+.topnav{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.topnav a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:999px;
+  font-size:15px;font-weight:600;color:var(--ink-2);text-decoration:none;transition:background-color .18s ease,color .18s ease}
+.topnav a:hover{background:var(--paper-2);color:var(--ink)}
+.topnav a.cta{background:var(--ink);color:#fff}
+.topnav a.cta:hover{background:#000;color:#fff}
+/* ── 히어로 ───────────────────────────────────────────── */
+.hero{padding:var(--space-6) 0 var(--space-5);position:relative;overflow:hidden}
+.hero::after{content:"";position:absolute;right:-140px;top:-120px;width:420px;height:420px;border-radius:50%;
+  background:var(--accent-soft);filter:blur(6px);opacity:.55;pointer-events:none}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:var(--space-5);align-items:end;position:relative}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;margin:0 0 18px;padding:8px 14px;border:1px solid var(--line);
+  border-radius:999px;background:var(--card);font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.eyebrow .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);animation:pulse 2.6s ease-in-out infinite}
+h1{margin:0 0 22px;font-family:Georgia,"Nanum Myeongjo","Noto Serif KR",serif;
+  font-size:clamp(2.7rem,5.4vw,4.4rem);line-height:1.06;letter-spacing:-.035em;font-weight:700}
+.lead{margin:0 0 30px;max-width:36em;font-size:19px;line-height:1.72;color:var(--ink-2)}
+.hero-cta{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 34px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;min-width:56px;
+  padding:0 24px;border-radius:999px;font-size:16px;font-weight:700;text-decoration:none;
+  transition:transform .18s ease,background-color .18s ease,color .18s ease}
+.btn.primary{background:var(--accent);color:var(--accent-ink)}
+.btn.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line)}
+.btn:hover{transform:translateY(-2px)}
+.stats{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.stats li{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;box-shadow:var(--shadow)}
+.stats strong{display:block;font-size:30px;line-height:1.15;letter-spacing:-.03em}
+.stats span{display:block;margin-top:4px;font-size:14px;color:var(--muted);line-height:1.5}
+.hero-card{background:var(--ink);color:#eef1f6;border-radius:26px;padding:30px;box-shadow:var(--shadow);align-self:end}
+.hero-card h2{margin:0 0 8px;font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:#aab3c2}
+.hero-card p{margin:0 0 20px;color:#d5dbe5;font-size:16px;line-height:1.65}
+.terminal{background:#0b0d11;border:1px solid #2a3038;border-radius:14px;padding:16px 18px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:13.5px;line-height:1.85;color:#cfd6e2;overflow-x:auto}
+.terminal .p{color:#7ee0b0}
+.terminal .c{color:#8ea0b8}
+.cardfoot{margin:18px 0 0;font-size:13.5px;line-height:1.6;color:#9aa7b8}
+/* ── 섹션 ─────────────────────────────────────────────── */
+section{padding:var(--space-5) 0}
+.kicker{margin:0 0 12px;font-size:13px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--accent)}
+h2{margin:0 0 14px;font-size:clamp(1.7rem,2.6vw,2.45rem);line-height:1.2;letter-spacing:-.03em}
+h3{margin:0 0 8px;font-size:20px;line-height:1.35;letter-spacing:-.02em}
+.section-lead{margin:0 0 34px;max-width:44em;color:var(--ink-2);font-size:17px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:26px;box-shadow:var(--shadow);
+  transition:transform .18s ease,box-shadow .18s ease}
+.card:hover{transform:translateY(-3px)}
+.card .num{display:inline-grid;place-items:center;width:38px;height:38px;border-radius:10px;background:var(--accent-soft);
+  color:var(--ink);font-weight:800;font-size:14px;margin-bottom:14px}
+.card p{margin:0;color:var(--ink-2);font-size:16px;line-height:1.7}
+.band{background:var(--paper-2);border-block:1px solid var(--line)}
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.steps li{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:24px}
+.steps .s{display:block;margin-bottom:9px;font-size:12px;font-weight:800;letter-spacing:.16em;color:var(--accent)}
+.steps strong{display:block;margin-bottom:6px;font-size:17px}
+.steps p{margin:0;color:var(--ink-2);font-size:15px;line-height:1.65}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--radius);background:var(--card);box-shadow:var(--shadow)}
+table{border-collapse:collapse;width:100%;min-width:520px;font-size:16px}
+th,td{text-align:left;padding:15px 20px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);background:var(--paper-2)}
+tr:last-child td{border-bottom:0}
+td strong{font-variant-numeric:tabular-nums}
+.note{margin:26px 0 0;padding:20px 22px;border-left:4px solid var(--accent);background:var(--card);border-radius:0 var(--radius) var(--radius) 0;
+  color:var(--ink-2);font-size:15.5px;line-height:1.7}
+.quote{padding:var(--space-5) 0}
+.quote blockquote{margin:0;padding:34px 36px;background:var(--ink);color:#f2f5f9;border-radius:26px;box-shadow:var(--shadow)}
+.quote p{margin:0 0 14px;font-family:Georgia,"Nanum Myeongjo","Noto Serif KR",serif;font-size:clamp(1.3rem,2.1vw,1.75rem);line-height:1.5;letter-spacing:-.02em}
+.quote footer{background:none;border:0;padding:0;color:#a9b3c2;font-size:14px}
+/* ── 푸터 ─────────────────────────────────────────────── */
+footer{background:#111318;color:#c9d0da;padding:56px 0 40px;margin-top:var(--space-5)}
+footer .cols{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:32px}
+footer .fh{margin:0 0 12px;font-size:13px;font-weight:800;letter-spacing:.16em;text-transform:uppercase;color:#9aa4b3}
+footer p{margin:0;color:#aeb7c4;font-size:15px;line-height:1.7}
+footer ul{list-style:none;margin:0;padding:0}
+footer li{margin:0}
+footer a{display:inline-flex;align-items:center;min-height:44px;min-width:44px;color:#e7ebf1;text-decoration:none;font-size:15px;transition:color .18s ease}
+footer a:hover{color:#fff}
+.legal{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;justify-content:space-between;
+  margin-top:38px;padding-top:22px;border-top:1px solid #252a32;color:#98a2b1;font-size:14px}
+@keyframes pulse{0%,100%{opacity:.45;transform:scale(.9)}50%{opacity:1;transform:scale(1.15)}}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.hero .wrap > *{animation:rise .62s cubic-bezier(.2,.8,.2,1) both}
+.hero .wrap > *:nth-child(2){animation-delay:.08s}
+@media (max-width:1024px){
+  .hero .wrap{grid-template-columns:1fr;align-items:start}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .steps{grid-template-columns:repeat(2,minmax(0,1fr))}
+  footer .cols{grid-template-columns:1fr 1fr}
+}
+@media (max-width:680px){
+  body{font-size:17px}
+  .wrap{width:min(1160px,100% - 28px)}
+  .topbar .wrap{min-height:64px}
+  .topnav{gap:2px}
+  .topnav a{padding:0 10px;font-size:14px}
+  .topnav a.cta{padding:0 12px}
+  .hero{padding:44px 0 36px}
+  h1{font-size:clamp(2.1rem,9vw,2.8rem)}
+  .lead{font-size:17.5px}
+  .stats{grid-template-columns:1fr 1fr}
+  .grid,.steps{grid-template-columns:1fr}
+  footer .cols{grid-template-columns:1fr}
+  .quote blockquote{padding:26px 22px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<header class="topbar">
+  <div class="wrap">
+    <a class="brand" href="#top"><span class="mark">C</span>OpenClaw Framework</a>
+    <nav class="topnav" aria-label="주요 메뉴">
+      <a href="#features">기능</a>
+      <a href="#story">구성</a>
+      <a href="#facts">실측</a>
+      <a class="cta" href="https://github.com/changgi/openclaw-framework">GitHub</a>
+    </nav>
+  </div>
+</header>
+<main id="main">
+  <section class="hero" id="top">
+    <div class="wrap">
+      <div>
+        <p class="eyebrow"><span class="dot"></span>AGENT RUNTIME · MCP · WINDOWS NATIVE</p>
+        <h1>한 줄 명령으로,<br>기록관리 에이전트 다섯을 깨웁니다</h1>
+        <p class="lead">게이트웨이 하나가 다섯 개의 MCP 서버와 스킬·훅·크론을 묶습니다. 텔레그램으로 말을 걸면 HWPX 문서를 만들고, 해외 기록을 검색하고, 논문 초안과 수료증까지 뽑아냅니다.</p>
+        <div class="hero-cta">
+          <a class="btn primary" href="#features">무엇을 하는가</a>
+          <a class="btn ghost" href="https://github.com/changgi/openclaw-framework">코드 보기</a>
+        </div>
+        <ul class="stats"><li><strong>5</strong><span>MCP 서버</span></li>
+<li><strong>71</strong><span>단위 테스트</span></li>
+<li><strong>29</strong><span>스모크 테스트</span></li>
+<li><strong>11</strong><span>핵심 라이브러리</span></li></ul>
+      </div>
+      <aside class="hero-card">
+        <h2>Quick start</h2>
+        <p>Windows는 .bat, macOS·Linux는 .sh. 설치 후 상태를 확인합니다.</p>
+        <div class="terminal"><span class="c"># 설치</span><br>setup.bat   <span class="c"># 또는 bash setup.sh</span><br><span class="c"># 상태</span><br>./kyle-claw status<br><span class="c"># 대화</span><br><span class="p">./kyle-claw chat "2026년 교육과정 현황"</span></div>
+        <p class="cardfoot">구성 · gateway :18789 / MCP :3001~3005 / dashboard / telegram</p>
+      </aside>
+    </div>
+  </section>
+
+  <section id="features">
+    <div class="wrap">
+      <p class="kicker">Capabilities</p>
+      <h2>게이트웨이 위에 올린 다섯 개의 방</h2>
+      <p class="section-lead">에이전트가 혼자 아는 것을 늘리지 않고, 필요한 능력을 MCP 서버로 나눠 붙였습니다. 각 서버는 독립 포트에서 돌고 게이트웨이가 호출을 중계합니다.</p>
+      <div class="grid"><article class="card"><span class="num">01</span><h3>에이전트 게이트웨이</h3><p>포트 18789에서 채팅·도구 호출·스트리밍·웹훅을 중계합니다. 세션과 토큰 사용량을 함께 기록합니다.</p></article>
+<article class="card"><span class="num">02</span><h3>MCP 서버 5종</h3><p>발굴(excavation)·비전·검색·미디어·데이터 서버가 3001~3005에서 각자의 도구를 제공합니다.</p></article>
+<article class="card"><span class="num">03</span><h3>문서 자동화</h3><p>HWPX 생성·파싱, 수료증·이관·만료 통보 문서를 템플릿으로 만들고 배포 폴더에 떨어뜨립니다.</p></article>
+<article class="card"><span class="num">04</span><h3>검색·분석</h3><p>BM25+ 와 RRF를 섞은 하이브리드 검색, 기록물 시계열·갭 분석, 학술 논문 초안 생성.</p></article>
+<article class="card"><span class="num">05</span><h3>텔레그램·대시보드</h3><p>텔레그램 봇과 로컬 웹 대시보드가 같은 API를 씁니다. 폰에서 명령하고 PC에서 확인합니다.</p></article>
+<article class="card"><span class="num">06</span><h3>설치·운영</h3><p>PM2 프로세스 정의, Docker·nginx 구성, 71개 단위 테스트와 29개 스모크 테스트를 포함합니다.</p></article></div>
+      <p class="note">원본 세션에는 텔레그램 봇 토큰이 대화 본문에 평문으로 남아 있었습니다. 공개 저장소의 설정 파일은 전부 자리표시자로 바꾸고, config.json·.env는 .gitignore로 커밋에서 제외했습니다.</p>
+    </div>
+  </section>
+
+  <section class="band" id="story">
+    <div class="wrap">
+      <p class="kicker">How it works</p>
+      <h2>설치에서 첫 답변까지</h2>
+      <p class="section-lead">설정 파일 한 장과 실행 스크립트 하나로 끝납니다. 서비스가 모두 ONLINE이면 게이트웨이가 준비된 것입니다.</p>
+      <ol class="steps"><li><span class="s">STEP 1</span><strong>설정</strong><p>config.json.example을 복사해 API 키·봇 토큰·채팅 ID를 채웁니다.</p></li>
+<li><span class="s">STEP 2</span><strong>설치</strong><p>setup.bat 또는 setup.sh가 의존성·폴더·PM2 서비스를 준비합니다.</p></li>
+<li><span class="s">STEP 3</span><strong>확인</strong><p>kyle-claw status로 6개 서비스가 ONLINE인지 확인합니다.</p></li>
+<li><span class="s">STEP 4</span><strong>대화</strong><p>kyle-claw chat 또는 텔레그램으로 질문하면 도구 호출 결과와 함께 답합니다.</p></li></ol>
+    </div>
+  </section>
+
+  <section id="facts">
+    <div class="wrap">
+      <p class="kicker">Measured</p>
+      <h2>패키지에 들어 있는 것</h2>
+      <p class="section-lead">압축을 풀고 센 값입니다. 오류 로그와 런타임 산출물은 저장소에서 제외했습니다.</p>
+      <div class="tablewrap"><table><thead><tr><th>구성</th><th>수량</th><th>역할</th></tr></thead><tbody><tr><td>핵심 라이브러리</td><td><strong>11개</strong></td><td>hwpx·retrieval·timeline·paper·streaming·db·logger 등</td></tr><tr><td>MCP 서버</td><td><strong>5개</strong></td><td>excavation · vision · search · media · data</td></tr><tr><td>자동화 스크립트</td><td><strong>6개</strong></td><td>수료증·이관·만료통보·논문·DB복구·스모크</td></tr><tr><td>테스트</td><td><strong>71 단위 + 29 스모크</strong></td><td>설치 직후 npm run verify로 확인</td></tr><tr><td>스킬·훅</td><td><strong>skills / hooks</strong></td><td>에이전트 행동을 파일로 정의</td></tr><tr><td>워크플로</td><td><strong>n8n JSON</strong></td><td>외부 자동화로 이어 붙일 수 있는 예제</td></tr></tbody></table></div>
+    </div>
+  </section>
+
+  <section class="quote">
+    <div class="wrap">
+      <blockquote>
+        <p>“기록관리 업무를 아는 에이전트를, 클라우드가 아니라 내 책상 위에서 돌리고 싶었다.”</p>
+        <footer>— OpenClaw 프레임워크, 2026-03-15</footer>
+      </blockquote>
+    </div>
+  </section>
+</main>
+<footer>
+  <div class="wrap">
+    <div class="cols">
+      <div>
+        <p class="fh">OpenClaw Framework</p>
+        <p>로컬에서 도는 AI 에이전트 게이트웨이. Claude 웹세션(2026-03-15)에서 만든 nara-claw v1.0.0을 정리해 공개했습니다.</p>
+      </div>
+      <div>
+        <p class="fh">바로가기</p>
+        <ul>
+          <li><a href="https://github.com/changgi/openclaw-framework">GitHub 저장소</a></li>
+          <li><a href="#features">핵심 기능</a></li>
+          <li><a href="#facts">실측 지표</a></li>
+        </ul>
+      </div>
+      <div>
+        <p class="fh">정보</p>
+        <ul>
+          <li><a href="https://github.com/changgi/openclaw-framework#보안마스킹-노트">보안·마스킹</a></li><li><a href="#facts">실측 기준</a></li>
+          <li><a href="mailto:warpies@gmail.com">문의</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="legal">
+      <span>© 2026 송창기 · OpenClaw Framework</span>
+      <span>출처: Claude 웹세션 산출물 2026-03-15 · 정리 2026-12-06</span>
+      <span>v1.0.0 · 최종 갱신 2026-12-06</span>
+    </div>
+  </div>
+</footer>
+</body>
+</html>

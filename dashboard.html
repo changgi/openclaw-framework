@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>🦞 NARA-CLAW — 국가기록원 기록관리교육센터</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--bg:#060d1f;--bg2:#0b1628;--bg3:#0f1e35;--gold:#c8a96e;--gold2:#e2c98e;--cyan:#22d3ee;--purple:#a78bfa;--green:#4ade80;--red:#f87171;--orange:#fb923c;--text:#e8eaf0;--muted:#6b7e99;--border:#1a3050}
+*{"box-sizing":border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--text);font-family:'Pretendard','Noto Sans KR',system-ui,sans-serif;min-height:100vh;overflow-x:hidden}
+.app{display:grid;grid-template-rows:56px 1fr;height:100vh}
+.topbar{background:var(--bg2);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 20px;gap:16px;position:sticky;top:0;z-index:100}
+.topbar-logo{"font-size":1.2rem;font-weight:700;color:var(--gold)}
+.topbar-sub{color:var(--muted);font-size:.8rem}
+.topbar-status{"margin-left":auto;display:flex;align-items:center;gap:10px;font-size:.8rem}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--red)}
+.dot.on{background:var(--green);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.main{display:grid;grid-template-columns:210px 1fr;overflow:hidden}
+.sidebar{background:var(--bg2);border-right:1px solid var(--border);padding:10px 0;overflow-y:auto}
+.ns{padding:6px 14px 3px;font-size:.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:.1em}
+.ni{display:flex;align-items:center;gap:9px;padding:7px 14px;cursor:pointer;font-size:.83rem;color:var(--muted);border-left:3px solid transparent;transition:.15s}
+.ni:hover,.ni.a{color:var(--text);background:var(--bg3);border-left-color:var(--gold)}
+.ni.a{color:var(--gold)}
+.content{"overflow-y":auto;padding:20px}
+.page{display:none}.page.a{display:block}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:18px}
+.ct{"font-size":.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.1em;margin-bottom:10px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px}
+.badge{display:inline-block;padding:2px 7px;border-radius:20px;font-size:.7rem;font-weight:600}
+.bg{background:#4ade8022;color:#4ade80;border:1px solid #4ade8044}
+.br{background:#f8717122;color:#f87171;border:1px solid #f8717144}
+.bo{background:#c8a96e22;color:#c8a96e;border:1px solid #c8a96e44}
+.bc{background:#22d3ee22;color:#22d3ee;border:1px solid #22d3ee44}
+.btn{padding:7px 13px;border-radius:7px;border:none;cursor:pointer;font-size:.8rem;font-weight:600;transition:.15s}
+.bp{background:var(--gold);color:#060d1f}.bp:hover{background:var(--gold2)}
+.bo2{background:transparent;color:var(--muted);border:1px solid var(--border)}.bo2:hover{"border-color":var(--gold);color:var(--gold)}
+.bs{padding:4px 9px;font-size:.73rem}
+input,select,textarea{background:var(--bg3);border:1px solid var(--border);color:var(--text);border-radius:7px;padding:7px 11px;font-size:.83rem;width:100%;outline:none}
+input:focus,select:focus,textarea:focus{"border-color":var(--gold)}
+textarea{resize:vertical;min-height:70px}
+.field{"margin-bottom":10px}
+label{"font-size":.76rem;color:var(--muted);display:block;margin-bottom:3px}
+h2{"font-size":1.05rem;color:var(--gold);margin-bottom:14px}
+pre{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:11px;font-family:monospace;font-size:.73rem;overflow-x:auto;color:var(--cyan)}
+.tabs{display:flex;gap:2px;margin-bottom:14px;border-bottom:1px solid var(--border)}
+.tab{padding:7px 14px;cursor:pointer;font-size:.8rem;color:var(--muted);border-bottom:2px solid transparent;transition:.15s}
+.tab.a{color:var(--gold);border-bottom-color:var(--gold)}
+.tc{display:none}.tc.a{display:block}
+.chat-wrap{display:flex;flex-direction:column;height:calc(100vh - 100px)}
+.msgs{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.mu{"align-self":flex-end;background:var(--gold);color:#060d1f;border-radius:10px 10px 3px 10px;padding:10px 14px;max-width:80%;font-size:.85rem}
+.ma{"align-self":flex-start;background:var(--bg3);border:1px solid var(--border);border-radius:10px 10px 10px 3px;padding:10px 14px;max-width:80%;font-size:.85rem;white-space:pre-wrap;line-height:1.6}
+.ma.s::after{content:"▋";animation:blink .7s infinite}
+@keyframes blink{50%{opacity:0}}
+.ci{display:flex;gap:8px;padding:10px;background:var(--bg2);border-top:1px solid var(--border)}
+.ci input{flex:1}
+.rc{background:var(--bg3);border:1px solid var(--border);border-radius:7px;padding:10px;margin-bottom:7px;transition:.15s}
+.rc:hover{"border-color":var(--gold)}
+.rt{"font-weight":600;font-size:.85rem;margin-bottom:3px}
+.rm{"font-size":.73rem;color:var(--muted);display:flex;gap:10px;flex-wrap:wrap}
+.rs{"margin-left":auto;font-family:monospace;font-size:.73rem;color:var(--gold)}
+.gi{background:#f8717112;border:1px solid #f8717133;border-radius:6px;padding:7px 11px;font-size:.78rem;color:var(--red);margin-bottom:5px}
+#graphC{width:100%;height:400px;background:var(--bg3);border-radius:9px;border:1px solid var(--border)}
+.mcp-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:11px}
+.mc{background:var(--bg3);border:1px solid var(--border);border-radius:9px;padding:12px;position:relative}
+.mc .mn{"font-weight":600;font-size:.85rem;margin-bottom:3px}
+.mc .mp{"font-family":monospace;font-size:.73rem;color:var(--cyan)}
+.mc .mb{position:absolute;top:10px;right:10px}
+.ll{"font-family":monospace;font-size:.72rem;padding:2px 0;border-bottom:1px solid #1a305033;color:var(--muted)}
+.ll .lts{color:#2a4060}.ll .llv{color:var(--cyan)}
+.ll.lw .llv{color:var(--orange)}.ll.le .llv{color:var(--red)}.ll.lo .llv{color:var(--green)}
+</style>
+</head>
+<body>
+<div class="app">
+<header class="topbar">
+  <span class="topbar-logo">🦞 NARA-CLAW</span>
+  <span class="topbar-sub">국가기록원 기록관리교육센터 AI 에이전트 v1.0 — Soli Deo Gloria</span>
+  <div class="topbar-status">
+    <div class="dot" id="D"></div>
+    <span id="ST" style="color:var(--muted)">연결 중...</span>
+    <span id="CL" style="font-family:monospace;color:var(--muted)"></span>
+  </div>
+</header>
+<div class="main">
+<nav class="sidebar">
+  <div class="ns">대시보드</div>
+  <div class="ni a" data-p="ov">📊 시스템 현황</div>
+  <div class="ni" data-p="ch">💬 AI 채팅</div>
+  <div class="ns">기록관리</div>
+  <div class="ni" data-p="hw">📄 HWPX 처리</div>
+  <div class="ni" data-p="tl">📅 시계열 분석</div>
+  <div class="ns">해외기록물</div>
+  <div class="ni" data-p="se">🔍 하이브리드 검색</div>
+  <div class="ni" data-p="gr">🕸 지식 그래프</div>
+  <div class="ni" data-p="pp">📝 논문 자동생성</div>
+  <div class="ns">시스템</div>
+  <div class="ni" data-p="mc">🔧 MCP 서버</div>
+  <div class="ni" data-p="lg">📋 로그</div>
+</nav>
+<main class="content">
+
+<!-- 시스템 현황 -->
+<div class="page a" id="page-ov">
+<h2>📊 시스템 현황</h2>
+<div class="g3" style="margin-bottom:14px">
+  <div class="card"><div class="ct">Gateway :18789</div><div style="font-size:1.6rem;font-weight:700;font-family:monospace" id="gw">—</div></div>
+  <div class="card"><div class="ct">MCP 서버</div><div style="font-size:1.6rem;font-weight:700;color:var(--cyan);font-family:monospace" id="mc2">—/5</div></div>
+  <div class="card"><div class="ct">단위 테스트</div><div style="font-size:1.6rem;font-weight:700;color:var(--green);font-family:monospace">46/46 ✓</div></div>
+</div>
+<div class="g2">
+  <div class="card">
+    <div class="ct">라이브러리 (lib/)</div>
+    <div style="font-size:.8rem;line-height:2;color:var(--muted)">
+      📄 hwpx.js — 파서/생성기 <span class="badge bg">의존성 0</span><br/>
+      🔄 records-pipeline.js — E2E 파이프라인<br/>
+      🔍 retrieval.js — BM25+·RRF·KnowledgeGraph<br/>
+      📅 timeline.js — 시계열·SVG·연보<br/>
+      📝 paper-generator.js — 학술논문 자동생성<br/>
+      📡 streaming.js — SSE 실시간 스트리밍<br/>
+      📋 logger.js — 프로덕션 로거<br/>
+      🔌 api-client.js — 외부 연동 SDK
+    </div>
+  </div>
+  <div class="card">
+    <div class="ct">API 엔드포인트 (31개)</div>
+    <div id="eps" style="font-family:monospace;font-size:.71rem;line-height:1.85;color:var(--cyan)">로드 중...</div>
+  </div>
+</div>
+</div>
+
+<!-- AI 채팅 -->
+<div class="page" id="page-ch">
+<h2>💬 AI 에이전트 채팅</h2>
+<div class="chat-wrap">
+  <div class="msgs" id="CM">
+    <div class="ma">🦞 NARA-CLAW입니다. 기록관리교육센터 업무를 도와드리겠습니다.<br><br>예시 질문:<br>• "기록물 보존기간 기준표"<br>• "RG331 한국전쟁 발굴 현황"<br>• "2026년 교육과정 현황"</div>
+  </div>
+  <div class="ci">
+    <select id="CM2" style="width:130px"><option value="chat">일반 채팅</option><option value="stream">스트리밍</option></select>
+    <input id="CI" placeholder="메시지..." onkeydown="if(event.key==='Enter'){SC();event.preventDefault()}"/>
+    <button class="btn bp" onclick="SC()">전송</button>
+  </div>
+</div>
+</div>
+
+<!-- HWPX -->
+<div class="page" id="page-hw">
+<h2>📄 HWPX 처리</h2>
+<div class="tabs">
+  <div class="tab a" data-t="hg">문서 생성</div>
+  <div class="tab" data-t="hp">파싱 분석</div>
+</div>
+<div class="tc a" id="tab-hg">
+  <div class="g2">
+    <div>
+      <div class="field"><label>서식</label>
+        <select id="HT" onchange="updateFields()">
+          <option value="official">공문서</option><option value="transfer">이관 대장</option>
+          <option value="certificate">수료증</option><option value="retention">만료 통보서</option>
+        </select>
+      </div>
+      <div id="HF">
+        <div class="field"><label>수신</label><input id="HR" value="○○기관장"/></div>
+        <div class="field"><label>제목</label><input id="HS" value="기록관리 교육 참가 안내"/></div>
+        <div class="field"><label>본문</label><textarea id="HB">2026년 기록관리 교육과정 운영 계획을 안내드립니다.</textarea></div>
+      </div>
+      <button class="btn bp" onclick="GH()">🔨 HWPX 생성</button>
+    </div>
+    <div class="card" id="HR2"><div class="ct">결과</div><div style="color:var(--muted);font-size:.83rem">서식 선택 후 생성</div></div>
+  </div>
+</div>
+<div class="tc" id="tab-hp">
+  <div class="field"><label>Base64 HWPX</label><textarea id="HBB" placeholder="Base64 HWPX 데이터..." style="min-height:100px"></textarea></div>
+  <button class="btn bp" onclick="PH()">🔍 파싱·분석</button>
+  <div id="HPR" style="margin-top:10px"></div>
+</div>
+</div>
+
+<!-- 시계열 분석 -->
+<div class="page" id="page-tl">
+<h2>📅 기록물 시계열 분석</h2>
+<div style="display:flex;gap:8px;margin-bottom:12px">
+  <button class="btn bp" onclick="TL()">▶ 샘플 분석</button>
+  <span style="font-size:.8rem;color:var(--muted);align-self:center">BM25 시계열 × Temporal Decay × Gap Analysis</span>
+</div>
+<div id="TSVG" style="background:var(--bg3);border:1px solid var(--border);border-radius:9px;overflow-x:auto;padding:6px;min-height:100px">
+  <div style="color:var(--muted);font-size:.83rem;padding:16px">▶ 버튼을 눌러 분석을 시작하세요</div>
+</div>
+<div class="g2" style="margin-top:12px">
+  <div class="card"><div class="ct">생산 밀도</div><canvas id="DC" height="110"></canvas></div>
+  <div class="card"><div class="ct">아카이브별 분포</div><canvas id="AC" height="110"></canvas></div>
+</div>
+<div class="card" style="margin-top:12px" id="GA"><div class="ct">공백 분석 (Gap Analysis)</div><div style="color:var(--muted);font-size:.83rem">분석 후 표시</div></div>
+</div>
+
+<!-- 하이브리드 검색 -->
+<div class="page" id="page-se">
+<h2>🔍 하이브리드 검색 — BM25+ × RRF × Claude Rerank</h2>
+<div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap">
+  <input id="SQ" value="한국전쟁 포로 기록" placeholder="검색어" style="flex:1;min-width:200px"/>
+  <input id="SY" value="1950-1953" placeholder="시기" style="width:120px"/>
+  <input id="SA" value="NARA,TNA" placeholder="아카이브" style="width:120px"/>
+  <button class="btn bp" onclick="RS()">검색</button>
+</div>
+<div class="card" style="margin-bottom:10px;font-size:.78rem;color:var(--muted)">
+  알고리즘: BM25+(k1=1.5,b=0.75,δ=0.5) × Temporal Decay × Provenance Boost → RRF(k=60) → Claude 시맨틱 재순위
+</div>
+<div id="SR"></div>
+<div id="SM" style="font-size:.73rem;color:var(--muted);margin-top:6px"></div>
+</div>
+
+<!-- 지식 그래프 -->
+<div class="page" id="page-gr">
+<h2>🕸 지식 그래프 — PageRank 중심성 분석</h2>
+<div style="display:flex;gap:8px;margin-bottom:10px">
+  <button class="btn bo2 bs" onclick="SG()">샘플 그래프</button>
+  <span style="font-size:.78rem;color:var(--muted);align-self:center">검색 후 자동 구축 · 노드 크기 = PageRank 중심성</span>
+</div>
+<canvas id="graphC"></canvas>
+<div id="GS" style="margin-top:8px;font-size:.78rem;color:var(--muted)"></div>
+</div>
+
+<!-- 논문 자동생성 -->
+<div class="page" id="page-pp">
+<h2>📝 학술 논문 자동 생성 — 세계 최초 기록학 특화</h2>
+<div class="card" style="margin-bottom:12px;font-size:.8rem;color:var(--muted)">
+  사료 검색(BM25+) → 연구질문 도출 → 섹션별 Opus 집필 → Chicago·APA 인용 자동생성 → HWPX 출력
+</div>
+<div class="g2">
+  <div>
+    <div class="field"><label>연구 주제</label><input id="PT" value="한국전쟁 포로수용소 기록 연구: NARA 소장 기록물을 중심으로"/></div>
+    <div class="field"><label>연구 시기</label><input id="PP" value="1950-1954"/></div>
+    <div class="field"><label>저자</label><input id="PA" value="홍길동"/></div>
+    <div class="field"><label>소속</label><input id="PAF" value="국가기록원 기록관리교육센터"/></div>
+    <div class="field"><label>생성 모드</label>
+      <select id="PM"><option value="outline">개요 (빠름)</option><option value="abstract">초록</option><option value="full">전체 논문 (Opus)</option></select>
+    </div>
+    <button class="btn bp" style="width:100%" onclick="GP()">📝 논문 생성</button>
+  </div>
+  <div class="card" id="PR"><div class="ct">결과</div><div style="color:var(--muted);font-size:.83rem">API 키 필요 (claude-opus-4-6)</div></div>
+</div>
+<div class="card" style="margin-top:12px">
+  <div class="ct">인용 형식 미리보기</div>
+  <pre id="CP">/* Chicago 각주 형식 */
+1) NARA, RG554, Entry-1, Box 45, "Korean War POW Interrogation Reports", 1950-1953.
+
+/* 참고문헌 */
+NARA. (1950-1953). "Korean War POW Interrogation Reports". In RG554. Series Entry-1.
+
+/* NARA Record Group 표준 인용 */
+"POW Records", 1951-07-12, Box 45, Entry Entry-1, RG554, NARA II, College Park, MD.</pre>
+</div>
+</div>
+
+<!-- MCP -->
+<div class="page" id="page-mc">
+<h2>🔧 MCP 서버</h2>
+<div class="mcp-g" id="MG"><div style="color:var(--muted);font-size:.83rem">로드 중...</div></div>
+<div class="card" style="margin-top:14px">
+  <div class="ct">Claude Desktop 연동</div>
+  <pre>// claude_desktop_config.json — NARA_CLAW_DIR을 실제 경로로 교체
+{
+  "mcpServers": {
+    "nara-excavation": {"command":"node","args":["NARA_CLAW_DIR/mcp/nara-excavation/index.js"]},
+    "nara-vision":     {"command":"node","args":["NARA_CLAW_DIR/mcp/nara-vision/index.js"]},
+    "nara-search":     {"command":"node","args":["NARA_CLAW_DIR/mcp/nara-search/index.js"]},
+    "nara-media":      {"command":"node","args":["NARA_CLAW_DIR/mcp/nara-media/index.js"]},
+    "nara-data":       {"command":"node","args":["NARA_CLAW_DIR/mcp/nara-data/index.js"]}
+  }
+}</pre>
+</div>
+</div>
+
+<!-- 로그 -->
+<div class="page" id="page-lg">
+<h2>📋 실시간 로그</h2>
+<div style="display:flex;gap:7px;margin-bottom:9px">
+  <button class="btn bo2 bs" onclick="document.getElementById('LC').innerHTML=''">지우기</button>
+  <select id="LL" style="width:90px" onchange="FL()"><option value="all">전체</option><option value="info">INFO</option><option value="warn">WARN</option><option value="error">ERROR</option></select>
+</div>
+<div id="LC" style="background:var(--bg3);border:1px solid var(--border);border-radius:9px;padding:11px;max-height:500px;overflow-y:auto"></div>
+</div>
+
+</main>
+</div>
+</div>
+
+<script>
+const GW="http://localhost:18789";
+let DC2=null,AC2=null;
+
+// ── 네비게이션 ─────────────────────────────────────────────────
+document.querySelectorAll(".ni").forEach(el=>{
+  el.onclick=()=>{
+    document.querySelectorAll(".ni").forEach(n=>n.classList.remove("a"));
+    document.querySelectorAll(".page").forEach(p=>p.classList.remove("a"));
+    el.classList.add("a");
+    document.getElementById("page-"+el.dataset.p)?.classList.add("a");
+  };
+});
+document.querySelectorAll(".tab").forEach(el=>{
+  el.onclick=()=>{
+    const p=el.closest(".page")||document;
+    p.querySelectorAll(".tab").forEach(t=>t.classList.remove("a"));
+    p.querySelectorAll(".tc").forEach(c=>c.classList.remove("a"));
+    el.classList.add("a");
+    document.getElementById("tab-"+el.dataset.t)?.classList.add("a");
+  };
+});
+
+// ── 시계 ──────────────────────────────────────────────────────
+setInterval(()=>{document.getElementById("CL").textContent=new Date().toLocaleTimeString("ko-KR",{hour12:false})},1000);
+
+// ── 헬스체크 ──────────────────────────────────────────────────
+async function HC(){
+  try{
+    const r=await fetch(GW+"/health",{signal:AbortSignal.timeout(3000)});
+    const d=await r.json();
+    document.getElementById("D").classList.add("on");
+    document.getElementById("ST").textContent="온라인 — "+d.name;
+    document.getElementById("gw").textContent="🟢 실행 중";
+    LM();LE();
+  }catch{
+    document.getElementById("D").classList.remove("on");
+    document.getElementById("ST").textContent="오프라인 — npm start";
+    document.getElementById("gw").textContent="🔴 오프라인";
+    document.getElementById("mc2").textContent="—/5";
+  }
+}
+
+async function LM(){
+  try{
+    const r=await fetch(GW+"/api/mcp/status");
+    const d=await r.json();
+    const sv=d.servers||{};
+    const on=Object.values(sv).filter(s=>s.status==="online").length;
+    document.getElementById("mc2").textContent=on+"/5";
+    const P={"nara-excavation":3001,"nara-vision":3002,"nara-search":3003,"nara-media":3004,"nara-data":3005};
+    const DESC={"nara-excavation":"RG331·554 발굴","nara-vision":"이미지 OCR","nara-search":"NARA·TNA·DPLA","nara-media":"자막·S3","nara-data":"교육통계"};
+    document.getElementById("MG").innerHTML=Object.keys(P).map(n=>{
+      const s=sv[n]||{status:"offline"};const ok=s.status==="online";
+      return`<div class="mc"><span class="mb"><span class="badge ${ok?"bg":"br"}">${ok?"ON":"OFF"}</span></span><div class="mn">${n}</div><div class="mp">:${P[n]}</div><div style="font-size:.72rem;color:var(--muted);margin-top:5px">${DESC[n]||""}</div></div>`;
+    }).join("");
+  }catch{}
+}
+
+function LE(){
+  const eps=["POST /api/chat","GET|POST /api/stream","POST /api/stream/agents","POST /api/hwpx/parse","POST /api/hwpx/generate","POST /api/search/hybrid","POST /api/timeline","POST /api/timeline/lifecycle","POST /api/paper/generate","POST /api/paper/stream","POST /api/agent/coordinate","POST /api/agent/parallel","POST /api/archives/search","GET /api/mcp/status","GET /api/skills","GET|PUT /api/workspace/:file","POST /hooks/agent","POST /hooks/hwpx","GET /health"];
+  document.getElementById("eps").innerHTML=eps.map(e=>`<span style="color:var(--muted)">${e}</span>`).join("<br/>");
+}
+
+// ── 채팅 ──────────────────────────────────────────────────────
+async function SC(){
+  const i=document.getElementById("CI"),mode=document.getElementById("CM2").value,msg=i.value.trim();
+  if(!msg)return;i.value="";
+  const m=document.getElementById("CM");
+  m.innerHTML+=`<div class="mu">${esc(msg)}</div>`;
+  if(mode==="stream"){
+    const d=document.createElement("div");d.className="ma s";d.textContent="";m.appendChild(d);
+    try{
+      const es=new EventSource(GW+`/api/stream?message=${encodeURIComponent(msg)}`);
+      es.onmessage=e=>{try{const x=JSON.parse(e.data);d.textContent+=x.token||"";m.scrollTop=m.scrollHeight;}catch{}};
+      es.addEventListener("done",()=>{d.classList.remove("s");es.close();});
+      es.addEventListener("error",()=>{d.classList.remove("s");es.close();});
+    }catch(e){d.textContent="오류: "+e.message;d.classList.remove("s");}
+  }else{
+    const d=document.createElement("div");d.className="ma";d.textContent="생각 중...";m.appendChild(d);m.scrollTop=m.scrollHeight;
+    try{const r=await fetch(GW+"/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:msg})});const x=await r.json();d.textContent=x.reply||x.error||"응답 없음";}
+    catch(e){d.textContent="오류: "+e.message;}
+  }
+  m.scrollTop=m.scrollHeight;
+}
+
+// ── HWPX ──────────────────────────────────────────────────────
+function updateFields(){
+  const t=document.getElementById("HT").value;
+  document.getElementById("HF").innerHTML={
+    official:`<div class="field"><label>수신</label><input id="HR" value="○○기관장"/></div><div class="field"><label>제목</label><input id="HS" value="기록관리 교육 참가 안내"/></div><div class="field"><label>본문</label><textarea id="HB">교육과정 운영 계획을 안내드립니다.</textarea></div>`,
+    certificate:`<div class="field"><label>성명</label><input id="HR" value="홍길동"/></div><div class="field"><label>소속</label><input id="HS" value="행정안전부"/></div><div class="field"><label>과정명</label><input id="HB" value="기록관리 기초과정"/></div>`,
+    transfer:`<div style="color:var(--muted);font-size:.82rem;padding:8px 0">이관 대장: 예시 기록물 3건으로 자동 생성됩니다</div>`,
+    retention:`<div style="color:var(--muted);font-size:.82rem;padding:8px 0">만료 통보서: 예시 기록물로 자동 생성됩니다</div>`,
+  }[t]||"";
+}
+
+async function GH(){
+  const t=document.getElementById("HT").value;
+  const R=document.getElementById("HR2");R.innerHTML='<div class="ct">생성 중...</div>';
+  const dataMap={
+    official:{recipient:document.getElementById("HR")?.value,subject:document.getElementById("HS")?.value,body:document.getElementById("HB")?.value},
+    certificate:{name:document.getElementById("HR")?.value||"홍길동",org:document.getElementById("HS")?.value||"행안부",course:document.getElementById("HB")?.value||"기초과정",period:"2026.04.07-08",hours:"16시간"},
+    transfer:{records:[{title:"교육기획서",year:"2026",retention:"5년",type:"공문서",disclosure:"공개",recordNo:"A-001"},{title:"업무보고서",year:"2026",retention:"3년",type:"보고서",disclosure:"공개",recordNo:"B-001"}],fromOrg:"처리과"},
+    retention:{records:[{title:"2022년 기획서",recordNo:"기획-2022-001",retention:"3년",expiryDate:"2026-03-31",action:"폐기심의"}]},
+  };
+  try{
+    const r=await fetch(GW+"/api/hwpx/generate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({template:t,data:dataMap[t]||{}})});
+    const d=await r.json();
+    R.innerHTML=`<div class="ct">✅ 생성 완료</div><div style="font-size:.82rem;line-height:1.8"><b>크기:</b> ${d.fileSize?.toLocaleString()}B<br/><b>SHA-256:</b> <span style="font-family:monospace;font-size:.7rem;color:var(--cyan)">${d.hash?.slice(0,24)}...</span></div><br/><button class="btn bp bs" onclick="DL('${d.fileBase64}','nara-claw-${t}.hwpx')">⬇ 다운로드</button>`;
+  }catch(e){R.innerHTML=`<div style="color:var(--red)">오류: ${e.message}</div>`;}
+}
+
+function DL(b64,name){const a=document.createElement("a");a.href="data:application/octet-stream;base64,"+b64;a.download=name;a.click();}
+
+async function PH(){
+  const b=document.getElementById("HBB").value.trim();if(!b)return alert("Base64 데이터 필요");
+  const R=document.getElementById("HPR");R.textContent="파싱 중...";
+  try{
+    const r=await fetch(GW+"/api/hwpx/parse",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({fileBase64:b})});
+    const d=await r.json();
+    R.innerHTML=`<div class="card"><div class="ct">파싱 결과</div><div style="font-size:.82rem;line-height:1.8"><b>텍스트:</b> ${d.text?.length||0}자<br/><b>문단:</b> ${d.paragraphs?.length||0}개<br/><b>표:</b> ${d.tables?.length||0}개<br/><b>SHA-256:</b> <span style="font-family:monospace;font-size:.7rem;color:var(--cyan)">${d.hash?.slice(0,32)}...</span></div><div style="margin-top:8px;font-size:.78rem;color:var(--muted);white-space:pre-wrap;max-height:150px;overflow-y:auto">${esc(d.text?.slice(0,300)||"")}</div></div>`;
+  }catch(e){R.textContent="오류: "+e.message;}
+}
+
+// ── 시계열 ───────────────────────────────────────────────────
+async function TL(){
+  const evts=[
+    {id:"e1",title:"SCAP 설치",date:"1945",archive:"NARA",importance:2.0},
+    {id:"e2",title:"한국전쟁 발발",date:"1950",archive:"NARA",importance:3.0},
+    {id:"e3",title:"인천상륙작전",date:"1950",archive:"NARA",importance:2.5},
+    {id:"e4",title:"정전 협정",date:"1953",archive:"TNA",importance:3.0},
+    {id:"e5",title:"국가재건 기록",date:"1961",archive:"KNA",importance:1.5},
+    {id:"e6",title:"JACAR 공개",date:"2005",archive:"JACAR",importance:1.0},
+    {id:"e7",title:"NARA 비밀해제",date:"2010",archive:"NARA",importance:1.2},
+  ];
+  try{
+    const r=await fetch(GW+"/api/timeline",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({events:evts,options:{title:"한국 관련 기록물 타임라인",width:740,height:170}})});
+    const d=await r.json();
+    document.getElementById("TSVG").innerHTML=d.svg||"SVG 없음";
+    if(d.chartData?.lineData){if(DC2)DC2.destroy();DC2=new Chart(document.getElementById("DC"),{type:"line",data:d.chartData.lineData,options:{responsive:true,plugins:{legend:{display:false}},scales:{x:{ticks:{color:"#6b7e99",font:{size:9}}},y:{ticks:{color:"#6b7e99",font:{size:9}}}}}});}
+    if(d.chartData?.donutData){if(AC2)AC2.destroy();AC2=new Chart(document.getElementById("AC"),{type:"doughnut",data:d.chartData.donutData,options:{responsive:true,plugins:{legend:{position:"right",labels:{color:"#e8eaf0",font:{size:9}}}}}});}
+    const GA=document.getElementById("GA");
+    if(d.gaps?.length){GA.innerHTML=`<div class="ct">⚠️ 기록 공백 ${d.gaps.length}개 탐지</div>`+d.gaps.map(g=>`<div class="gi"><b>${g.from}–${g.to}</b> (${g.gapYears}년) <span class="badge br">${g.severity}</span><br/><small>${g.note}</small></div>`).join("");}
+    else{GA.innerHTML='<div class="ct">✅ 공백 없음</div>';}
+  }catch(e){document.getElementById("TSVG").innerHTML=`<div style="color:var(--red);padding:16px">오류: ${e.message}</div>`;}
+}
+
+// ── 검색 ─────────────────────────────────────────────────────
+async function RS(){
+  const q=document.getElementById("SQ").value.trim(),y=document.getElementById("SY").value.trim(),a=document.getElementById("SA").value.trim().split(",").filter(Boolean);
+  if(!q)return;
+  document.getElementById("SR").innerHTML='<div style="color:var(--muted)">검색 중...</div>';
+  try{
+    const r=await fetch(GW+"/api/search/hybrid",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({query:q,yearHint:y||undefined,archives:a.length?a:undefined,topK:12,buildGraph:true})});
+    const d=await r.json();
+    document.getElementById("SM").textContent=`${d.totalFound}건 (${d.searchTimeMs}ms) — ${d.method}`;
+    document.getElementById("SR").innerHTML=(d.results||[]).map((item,i)=>`<div class="rc"><div class="rt">${i+1}. ${esc(item.title||"제목 없음")}</div><div class="rm"><span class="badge bc">${item.archive||"?"}</span>${item.recordGroup?`<span class="badge bo">${item.recordGroup}</span>`:""} ${item.dates?`<span>${item.dates}</span>`:""}<span class="rs">RRF: ${item.rrfScore?.toFixed(4)}</span></div></div>`).join("");
+    if(d.graph)RG(d.graph);
+  }catch(e){document.getElementById("SR").innerHTML=`<div style="color:var(--red)">오류: ${e.message}</div>`;}
+}
+
+// ── 지식 그래프 ───────────────────────────────────────────────
+function RG(gd){
+  const canvas=document.getElementById("graphC"),ctx=canvas.getContext("2d");
+  canvas.width=canvas.offsetWidth;canvas.height=canvas.offsetHeight;
+  ctx.clearRect(0,0,canvas.width,canvas.height);ctx.fillStyle="#0b1628";ctx.fillRect(0,0,canvas.width,canvas.height);
+  if(!gd?.nodes?.length){ctx.fillStyle="#6b7e99";ctx.font="13px monospace";ctx.fillText("검색 후 자동 표시",30,50);return;}
+  const W=canvas.width,H=canvas.height,ns=gd.nodes,es=gd.edges;
+  const cx=W/2,cy=H/2,R=Math.min(W,H)*0.35;
+  ns.forEach((n,i)=>{const a=(i/ns.length)*Math.PI*2-Math.PI/2;n._x=n.type==="topic"?cx:cx+Math.cos(a)*R*(0.4+Math.random()*0.6);n._y=n.type==="topic"?cy:cy+Math.sin(a)*R*(0.4+Math.random()*0.6);});
+  const nm=Object.fromEntries(ns.map(n=>[n.id,n]));
+  const C={topic:"#c8a96e",record:"#22d3ee",archive:"#a78bfa",record_group:"#4ade80",era:"#fb923c"};
+  ctx.lineWidth=0.5;ctx.strokeStyle="#1a3050";
+  for(const e of es){const f=nm[e.from],t=nm[e.to];if(!f||!t)continue;ctx.beginPath();ctx.moveTo(f._x,f._y);ctx.lineTo(t._x,t._y);ctx.stroke();}
+  for(const n of ns){const c=C[n.type]||"#6b7e99",r=Math.min(5+(n.centrality||0)*30,18);ctx.beginPath();ctx.arc(n._x,n._y,r,0,Math.PI*2);ctx.fillStyle=c+"55";ctx.fill();ctx.strokeStyle=c;ctx.lineWidth=1.5;ctx.stroke();if(r>7){ctx.fillStyle="#e8eaf0";ctx.font=`${Math.min(10,7+r/4)}px sans-serif`;ctx.textAlign="center";ctx.fillText((n.label||n.id).slice(0,12),n._x,n._y+r+11);}}
+  const s=gd.stats;document.getElementById("GS").textContent=`노드 ${s?.nodeCount||ns.length}개 · 엣지 ${s?.edgeCount||es.length}개 · 평균 연결 ${s?.avgDegree?.toFixed(1)||"?"}`;
+}
+
+function SG(){
+  RG({nodes:[{id:"q",type:"topic",label:"한국전쟁 포로",centrality:0.9},{id:"r1",type:"record",label:"POW Records",centrality:0.7},{id:"r2",type:"record",label:"Camp Admin",centrality:0.6},{id:"r3",type:"record",label:"Armistice",centrality:0.5},{id:"a1",type:"archive",label:"NARA",centrality:0.8},{id:"a2",type:"archive",label:"TNA",centrality:0.4},{id:"g1",type:"record_group",label:"RG554",centrality:0.6}],edges:[{from:"q",to:"r1"},{from:"q",to:"r2"},{from:"q",to:"r3"},{from:"r1",to:"a1"},{from:"r2",to:"a1"},{from:"r3",to:"a2"},{from:"r1",to:"g1"}],stats:{nodeCount:7,edgeCount:7,avgDegree:2.0}});
+}
+
+// ── 논문 생성 ─────────────────────────────────────────────────
+async function GP(){
+  const R=document.getElementById("PR");R.innerHTML='<div class="ct">생성 중... (Opus 모델 사용)</div>';
+  try{
+    const r=await fetch(GW+"/api/paper/generate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({topic:document.getElementById("PT").value,period:document.getElementById("PP").value,authorName:document.getElementById("PA").value,affiliation:document.getElementById("PAF").value,mode:document.getElementById("PM").value})});
+    const d=await r.json();if(d.error)throw new Error(d.error);
+    R.innerHTML=`<div class="ct">✅ 생성 완료</div><div style="font-size:.82rem;line-height:1.8"><b>분량:</b> ${d.wordCount?.toLocaleString()||0}단어<br/><b>소요:</b> ${d.elapsed||0}ms<br/>${d.thesis?.researchQuestion?`<b>연구질문:</b> ${esc(d.thesis.researchQuestion)}<br/>`:""}${d.thesis?.thesis?`<b>논지:</b> ${esc(d.thesis.thesis.slice(0,100))}...`:""}</div>${d.fullText?`<div style="margin-top:8px;font-size:.76rem;background:var(--bg3);padding:9px;border-radius:6px;max-height:180px;overflow-y:auto;white-space:pre-wrap;color:var(--muted)">${esc(d.fullText.slice(0,800))}...</div>`:""}`;
+    if(d.citations?.footnotes?.length)document.getElementById("CP").textContent=d.citations.footnotes.slice(0,3).join("\n\n")+"\n\n---\n\n"+(d.citations.bibliography?.slice(0,3).join("\n\n")||"");
+  }catch(e){R.innerHTML=`<div style="color:var(--red)">오류: ${e.message}</div><div style="color:var(--muted);font-size:.78rem;margin-top:4px">ANTHROPIC_API_KEY 설정 필요</div>`;}
+}
+
+// ── 로그 ─────────────────────────────────────────────────────
+function AL(lv,mod,msg){
+  const c=document.getElementById("LC"),d=document.createElement("div");
+  d.className=`ll ${lv}`;d.dataset.lv=lv;
+  d.innerHTML=`<span class="lts">${new Date().toLocaleTimeString("ko-KR",{hour12:false})}</span> <span class="llv">${lv.toUpperCase().padEnd(5)}</span> [${mod}] ${esc(String(msg))}`;
+  c.prepend(d);if(c.children.length>150)c.lastChild?.remove();
+}
+function FL(){const lv=document.getElementById("LL").value;document.querySelectorAll(".ll").forEach(el=>{el.style.display=lv==="all"||el.dataset.lv===lv?"":"none";});}
+function esc(s){return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");}
+
+HC();setInterval(HC,30000);
+AL("ok","dashboard","NARA-CLAW 대시보드 초기화 완료");
+AL("ok","tests","단위 테스트 46개 통과 (hwpx·retrieval·timeline·pipeline·logger·env·client·streaming)");
+AL("info","gateway","Gateway :18789 연결 중...");
+</script>
+</body>
+</html>

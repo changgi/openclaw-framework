@@ -1,0 +1,296 @@
+{
+  "_comment": "NARA-CLAW n8n 워크플로우 패키지 — n8n에서 import하여 사용",
+  "_version": "1.0.0",
+  "_generated": "2026-03-15",
+
+  "workflows": [
+
+    {
+      "name": "NARA-CLAW: HWPX 자동처리 파이프라인",
+      "description": "HWPX 파일이 특정 폴더에 도착하면 자동으로 분류·분석 후 Telegram 발송",
+      "nodes": [
+        {
+          "id":   "trigger-1",
+          "name": "파일 감시 트리거",
+          "type": "n8n-nodes-base.localFileTrigger",
+          "parameters": {
+            "path":    "/mnt/hwpx-inbox",
+            "events":  ["add"],
+            "filter":  "*.hwpx"
+          }
+        },
+        {
+          "id":   "extract-1",
+          "name": "파일 메타데이터 추출",
+          "type": "n8n-nodes-base.code",
+          "parameters": {
+            "jsCode": "const path=require('path');const f=items[0].json;return[{json:{filename:path.basename(f.path||''),size:f.size||0,createdAt:new Date().toISOString(),ext:'hwpx'}}];"
+          }
+        },
+        {
+          "id":   "webhook-1",
+          "name": "NARA-CLAW 웹훅 호출",
+          "type": "n8n-nodes-base.httpRequest",
+          "parameters": {
+            "url":    "http://localhost:18789/hooks/hwpx",
+            "method": "POST",
+            "authentication": "genericCredentialType",
+            "genericAuthType": "httpHeaderAuth",
+            "sendHeaders": true,
+            "headerParameters": {
+              "parameters": [{ "name":"Authorization", "value":"Bearer {{$env.NARA_HOOK_TOKEN}}" }]
+            },
+            "sendBody": true,
+            "contentType": "json",
+            "bodyParameters": {
+              "parameters": [
+                { "name":"filename",  "value":"={{$json.filename}}" },
+                { "name":"metadata",  "value":"={\"size\":{{$json.size}},\"createdAt\":\"{{$json.createdAt}}\"}" }
+              ]
+            },
+            "options": { "timeout": 30000 }
+          }
+        },
+        {
+          "id":   "log-1",
+          "name": "처리 결과 로그",
+          "type": "n8n-nodes-base.code",
+          "parameters": {
+            "jsCode": "console.log('[NARA-CLAW]',new Date().toISOString(),'HWPX 처리 완료:',items[0].json.filename||'unknown');return items;"
+          }
+        }
+      ],
+      "connections": {
+        "파일 감시 트리거": { "main": [[{ "node":"파일 메타데이터 추출", "type":"main", "index":0 }]] },
+        "파일 메타데이터 추출": { "main": [[{ "node":"NARA-CLAW 웹훅 호출", "type":"main", "index":0 }]] },
+        "NARA-CLAW 웹훅 호출": { "main": [[{ "node":"처리 결과 로그", "type":"main", "index":0 }]] }
+      }
+    },
+
+    {
+      "name": "NARA-CLAW: GitHub PR 자동 리뷰",
+      "description": "GitHub에 PR이 생성되면 NARA-CLAW가 자동으로 코드를 리뷰하고 Telegram으로 결과 전송",
+      "nodes": [
+        {
+          "id":   "gh-trigger",
+          "name": "GitHub PR 웹훅",
+          "type": "n8n-nodes-base.githubTrigger",
+          "parameters": {
+            "owner":      "{{$env.GITHUB_OWNER}}",
+            "repository": "{{$env.GITHUB_REPO}}",
+            "events":     ["pull_request"]
+          }
+        },
+        {
+          "id":   "gh-filter",
+          "name": "PR Opened/Sync 필터",
+          "type": "n8n-nodes-base.filter",
+          "parameters": {
+            "conditions": {
+              "string": [{ "value1":"={{$json.action}}", "operation":"equal", "value2":"opened" }]
+            }
+          }
+        },
+        {
+          "id":   "gh-webhook",
+          "name": "NARA-CLAW GitHub 웹훅",
+          "type": "n8n-nodes-base.httpRequest",
+          "parameters": {
+            "url":    "http://localhost:18789/hooks/github",
+            "method": "POST",
+            "authentication": "genericCredentialType",
+            "genericAuthType": "httpHeaderAuth",
+            "sendHeaders": true,
+            "headerParameters": {
+              "parameters": [{ "name":"Authorization", "value":"Bearer {{$env.NARA_HOOK_TOKEN}}" }]
+            },
+            "sendBody": true,
+            "contentType": "json",
+            "bodyParameters": {
+              "parameters": [
+                { "name":"action",       "value":"={{$json.action}}" },
+                { "name":"pull_request", "value":"={{JSON.stringify($json.pull_request)}}" }
+              ]
+            }
+          }
+        }
+      ],
+      "connections": {
+        "GitHub PR 웹훅": { "main": [[{ "node":"PR Opened/Sync 필터", "type":"main", "index":0 }]] },
+        "PR Opened/Sync 필터": { "main": [[{ "node":"NARA-CLAW GitHub 웹훅", "type":"main", "index":0 }]] }
+      }
+    },
+
+    {
+      "name": "NARA-CLAW: 서버 모니터링 자동 알림",
+      "description": "서버 CPU/메모리 임계치 초과 시 NARA-CLAW 에이전트가 분석 후 Telegram 알림",
+      "nodes": [
+        {
+          "id":   "cron-monitor",
+          "name": "5분마다 실행",
+          "type": "n8n-nodes-base.cron",
+          "parameters": { "triggerTimes": { "item": [{ "mode":"everyX", "value":5, "unit":"minutes" }] } }
+        },
+        {
+          "id":   "syscheck",
+          "name": "시스템 상태 체크",
+          "type": "n8n-nodes-base.executeCommand",
+          "parameters": {
+            "command": "echo '{\"cpu\":\"'$(grep 'cpu ' /proc/stat|awk '{print int(($2+$4)*100/($2+$3+$4+$5))}')'\",\"mem\":\"'$(free|grep Mem|awk '{print int($3/$2*100)}')'\"}'",
+            "executeOnce": false
+          }
+        },
+        {
+          "id":   "alert-filter",
+          "name": "임계치 초과 필터 (CPU>85% or MEM>90%)",
+          "type": "n8n-nodes-base.code",
+          "parameters": {
+            "jsCode": "try{const d=JSON.parse(items[0].json.stdout||'{}');const cpu=parseInt(d.cpu||0);const mem=parseInt(d.mem||0);if(cpu>85||mem>90)return[{json:{cpu,mem,alert:true,message:`서버 경보: CPU ${cpu}%, 메모리 ${mem}%`}}];return[];}catch{return[];}"
+          }
+        },
+        {
+          "id":   "alert-webhook",
+          "name": "NARA-CLAW 경보 전송",
+          "type": "n8n-nodes-base.httpRequest",
+          "parameters": {
+            "url":    "http://localhost:18789/hooks/wake",
+            "method": "POST",
+            "authentication": "genericCredentialType",
+            "genericAuthType": "httpHeaderAuth",
+            "sendHeaders": true,
+            "headerParameters": {
+              "parameters": [{ "name":"Authorization", "value":"Bearer {{$env.NARA_HOOK_TOKEN}}" }]
+            },
+            "sendBody": true,
+            "contentType": "json",
+            "bodyParameters": {
+              "parameters": [
+                { "name":"text", "value":"={{$json.message}}" },
+                { "name":"mode", "value":"now" }
+              ]
+            }
+          }
+        }
+      ],
+      "connections": {
+        "5분마다 실행": { "main": [[{ "node":"시스템 상태 체크", "type":"main", "index":0 }]] },
+        "시스템 상태 체크": { "main": [[{ "node":"임계치 초과 필터 (CPU>85% or MEM>90%)", "type":"main", "index":0 }]] },
+        "임계치 초과 필터 (CPU>85% or MEM>90%)": { "main": [[{ "node":"NARA-CLAW 경보 전송", "type":"main", "index":0 }]] }
+      }
+    },
+
+    {
+      "name": "NARA-CLAW: Gmail 공문 자동처리",
+      "description": "Gmail에 새 공문이 수신되면 NARA-CLAW가 자동으로 분류하고 답신 초안 작성",
+      "nodes": [
+        {
+          "id":   "gmail-trigger",
+          "name": "Gmail 신규 수신",
+          "type": "n8n-nodes-base.gmailTrigger",
+          "parameters": {
+            "pollTimes": { "item": [{ "mode":"everyMinute" }] },
+            "filters":   { "labelIds": ["INBOX"], "readStatus": "unread" }
+          }
+        },
+        {
+          "id":   "gmail-filter",
+          "name": "공문서 필터 (제목에 '공문' 또는 '통보' 포함)",
+          "type": "n8n-nodes-base.filter",
+          "parameters": {
+            "conditions": {
+              "string": [{ "value1":"={{$json.subject}}", "operation":"contains", "value2":"공문" }]
+            }
+          }
+        },
+        {
+          "id":   "gmail-agent",
+          "name": "NARA-CLAW 공문 처리 에이전트",
+          "type": "n8n-nodes-base.httpRequest",
+          "parameters": {
+            "url":    "http://localhost:18789/hooks/agent",
+            "method": "POST",
+            "authentication": "genericCredentialType",
+            "genericAuthType": "httpHeaderAuth",
+            "sendHeaders": true,
+            "headerParameters": {
+              "parameters": [{ "name":"Authorization", "value":"Bearer {{$env.NARA_HOOK_TOKEN}}" }]
+            },
+            "sendBody": true,
+            "contentType": "json",
+            "bodyParameters": {
+              "parameters": [
+                { "name":"name",    "value":"Gmail 공문 처리" },
+                { "name":"message", "value":"다음 공문서를 처리해주세요:\\n제목: {{$json.subject}}\\n발신: {{$json.from}}\\n내용: {{$json.text || $json.snippet}}\\n\\n1. 문서 분류 및 보존기간 판정\\n2. 답신 초안 작성\\n3. 처리 우선순위 제안" },
+                { "name":"deliver", "value":"true" },
+                { "name":"channel", "value":"telegram" }
+              ]
+            }
+          }
+        }
+      ],
+      "connections": {
+        "Gmail 신규 수신": { "main": [[{ "node":"공문서 필터 (제목에 '공문' 또는 '통보' 포함)", "type":"main", "index":0 }]] },
+        "공문서 필터 (제목에 '공문' 또는 '통보' 포함)": { "main": [[{ "node":"NARA-CLAW 공문 처리 에이전트", "type":"main", "index":0 }]] }
+      }
+    },
+
+    {
+      "name": "NARA-CLAW: 주간 보고서 자동 생성",
+      "description": "매주 금요일 17시에 주간 업무 보고서를 자동 생성하여 Telegram 전송",
+      "nodes": [
+        {
+          "id":   "weekly-cron",
+          "name": "매주 금요일 17:00",
+          "type": "n8n-nodes-base.cron",
+          "parameters": {
+            "triggerTimes": {
+              "item": [{ "mode":"custom", "cronExpression":"0 17 * * 5" }]
+            }
+          }
+        },
+        {
+          "id":   "weekly-agent",
+          "name": "주간 보고서 에이전트",
+          "type": "n8n-nodes-base.httpRequest",
+          "parameters": {
+            "url":    "http://localhost:18789/hooks/agent",
+            "method": "POST",
+            "authentication": "genericCredentialType",
+            "genericAuthType": "httpHeaderAuth",
+            "sendHeaders": true,
+            "headerParameters": {
+              "parameters": [{ "name":"Authorization", "value":"Bearer {{$env.NARA_HOOK_TOKEN}}" }]
+            },
+            "sendBody": true,
+            "contentType": "json",
+            "bodyParameters": {
+              "parameters": [
+                { "name":"name",    "value":"주간 업무 보고서" },
+                { "name":"message", "value":"이번 주 기록관리교육센터 업무 종합 보고서를 작성해주세요. MEMORY.md를 참고하여 1. 주요 완료 업무, 2. 진행 중 현황, 3. 다음 주 계획, 4. 이슈·건의사항을 포함해 주세요." },
+                { "name":"deliver", "value":"true" },
+                { "name":"channel", "value":"telegram" },
+                { "name":"model",   "value":"claude-opus-4-6" }
+              ]
+            }
+          }
+        }
+      ],
+      "connections": {
+        "매주 금요일 17:00": { "main": [[{ "node":"주간 보고서 에이전트", "type":"main", "index":0 }]] }
+      }
+    }
+
+  ],
+
+  "setup_instructions": {
+    "install_n8n":     "npm install -g n8n",
+    "set_env_vars": {
+      "NARA_HOOK_TOKEN": "config.json의 webhook.token 값",
+      "GITHUB_OWNER":    "GitHub 조직 또는 사용자명",
+      "GITHUB_REPO":     "모니터링할 저장소명"
+    },
+    "import_workflow":  "n8n 실행 후 Settings > Import Workflow에서 이 파일 업로드",
+    "activate":         "각 워크플로우를 활성화(Active 토글 ON)하면 즉시 작동",
+    "n8n_url":          "http://localhost:5678"
+  }
+}

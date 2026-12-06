@@ -1,0 +1,99 @@
+{
+  "_comment": [
+    "NARA-CLAW Claude Desktop / Claude Code MCP 설정",
+    "",
+    "설치 위치:",
+    "  macOS:   ~/Library/Application Support/Claude/claude_desktop_config.json",
+    "  Windows: %APPDATA%\\Claude\\claude_desktop_config.json",
+    "  Linux:   ~/.config/claude/claude_desktop_config.json",
+    "",
+    "Claude Code CLI (.claude/settings.json):",
+    "  { \"mcpServers\": <아래 mcpServers 객체 그대로 복사> }",
+    "",
+    "적용 후 Claude Desktop 재시작 필요",
+    "확인: Claude Desktop 좌하단 MCP 아이콘 → 서버 목록 확인",
+    "",
+    "필수: 각 서버를 먼저 실행 중이어야 함 (./kyle-claw start)",
+    "또는 command/args 방식으로 Claude가 직접 서버를 시작하게 설정 가능"
+  ],
+
+  "mcpServers": {
+
+    "nara-excavation": {
+      "_description": "NARA RG331/554/338 해외기록물 발굴 전용 엔진",
+      "command": "node",
+      "args": ["NARA_CLAW_DIR/mcp/nara-excavation/index.js"],
+      "env": {
+        "NODE_ENV": "production",
+        "TZ": "Asia/Seoul"
+      }
+    },
+
+    "nara-vision": {
+      "_description": "기록물 이미지 OCR·분류·보존상태 AI 분석",
+      "command": "node",
+      "args": ["NARA_CLAW_DIR/mcp/nara-vision/index.js"],
+      "env": {
+        "NODE_ENV": "production",
+        "TZ": "Asia/Seoul",
+        "ANTHROPIC_API_KEY": "YOUR_API_KEY_HERE"
+      }
+    },
+
+    "nara-search": {
+      "_description": "NARA·TNA·DPLA 다중 아카이브 통합 검색",
+      "command": "node",
+      "args": ["NARA_CLAW_DIR/mcp/nara-search/index.js"],
+      "env": {
+        "NODE_ENV": "production",
+        "TZ": "Asia/Seoul",
+        "DPLA_API_KEY": "YOUR_DPLA_KEY_HERE"
+      }
+    },
+
+    "nara-media": {
+      "_description": "교육 영상 자막 생성·메타데이터·S3 업로드",
+      "command": "node",
+      "args": ["NARA_CLAW_DIR/mcp/nara-media/index.js"],
+      "env": {
+        "NODE_ENV": "production",
+        "TZ": "Asia/Seoul",
+        "AWS_S3_BUCKET": "nara-education-media",
+        "AWS_REGION": "ap-northeast-2"
+      }
+    },
+
+    "nara-data": {
+      "_description": "기록관 DB 조회·교육통계·보고서 자동 생성",
+      "command": "node",
+      "args": ["NARA_CLAW_DIR/mcp/nara-data/index.js"],
+      "env": {
+        "NODE_ENV": "production",
+        "TZ": "Asia/Seoul"
+      }
+    }
+
+  },
+
+  "_setup_instructions": {
+    "step1": "NARA_CLAW_DIR을 실제 설치 경로로 교체 (예: /home/kyle/nara-claw)",
+    "step2": "nara-vision의 ANTHROPIC_API_KEY를 실제 키로 교체",
+    "step3": "이 파일을 claude_desktop_config.json으로 저장",
+    "step4": "Claude Desktop 재시작",
+    "step5": "Claude에게 다음과 같이 말해보세요:",
+    "examples": [
+      "nara-excavation을 써서 RG331 시리즈 목록 보여줘",
+      "nara-data로 이번 달 교육 현황 조회해줘",
+      "nara-search로 한국전쟁 포로 검색 전략 세워줘",
+      "nara-media로 이 스크립트 SRT 자막 만들어줘",
+      "nara-vision으로 이 기록물 이미지 분석해줘"
+    ],
+
+    "_auto_setup_script": {
+      "_note": "setup.sh 실행 시 아래 명령으로 자동 설치됨",
+      "mac":     "cp claude_desktop_config.json ~/Library/Application\\ Support/Claude/claude_desktop_config.json",
+      "linux":   "cp claude_desktop_config.json ~/.config/claude/claude_desktop_config.json",
+      "windows": "copy claude_desktop_config.json %APPDATA%\\Claude\\claude_desktop_config.json"
+    }
+  }
+}
