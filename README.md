@@ -82,6 +82,17 @@ docker-compose.yml        컨테이너 배포
 - 로그(`logs/`)·런타임 산출물(`sessions/`, `output/`, `hwpx-inbox/`) 제외
 - 저장소 전체 비밀키 스캔 결과 실제 키 0건 (AWS 공식 예시 키·플레이스홀더만 존재)
 
+## CI 워크플로
+
+`.github/workflows/ci.yml`은 저장소에 그대로 두면 GitHub App의 `workflows` 권한 제한으로 푸시가 거부되어
+`ci/github-workflows/ci.yml`로 원문을 보존했습니다. CI를 켜려면:
+
+```bash
+mkdir -p .github/workflows
+cp ci/github-workflows/ci.yml .github/workflows/ci.yml
+# workflows 권한이 있는 토큰(또는 GitHub 웹 편집기)으로 커밋·푸시
+```
+
 ## 출처
 
 - 원본: Claude 웹세션 「OpenClaw AI 에이전트 프레임워크 구축」 (2026-03-15), `claude.ai/chat/f1f7f693-3b8b-4f9d-acdc-a8ca6872d6ae`
