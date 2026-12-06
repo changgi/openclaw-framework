@@ -3,7 +3,7 @@
 > **Node.js 에이전트 게이트웨이 + MCP 서버 5개 + 텔레그램 + 웹 대시보드**
 > Windows · macOS · Linux | 한 줄 설치 | 단위 71 · 스모크 29
 
-**전시 페이지** · https://openclaw-framework.archives.ai.kr
+**전시 페이지** · https://openclaw.archives.ai.kr
 
 ---
 
