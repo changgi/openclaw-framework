@@ -5,6 +5,8 @@
 
 **전시 페이지** · https://openclaw.archives.ai.kr
 
+**KO / EN · 통합 자료 패키지** — 전시 페이지 오른쪽 위 `KO / EN` 토글(`?lang=en`·`localStorage` 유지). 버튼 하나로 안내문·프로젝트 요약(.doc)·MCP 도구 34종·스크립트/CLI·라이브러리 목록(.csv)을 브라우저 안에서 만들어 내려받습니다(외부 전송 0B).
+
 ---
 
 ## 왜 만들었나
