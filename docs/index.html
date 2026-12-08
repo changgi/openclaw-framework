@@ -287,7 +287,20 @@ body::before{background:
 @media (max-width:1024px){.toast{bottom:calc(76px + env(safe-area-inset-bottom))}}
 </style>
 <link rel="canonical" href="https://openclaw.archives.ai.kr/">
-</head>
+<style id="cat12-depth">
+/* P2 · 배경 깊이 3레이어 + 카드 표면 그림자 (카탈로그 12종 공통 마감) */
+body{background-image:
+  radial-gradient(58vw 46vh at 10% -6%, color-mix(in srgb, #e3b672 14%, transparent), transparent 64%),
+  radial-gradient(50vw 40vh at 90% 0%, color-mix(in srgb, #8fd3c7 10%, transparent), transparent 62%),
+  linear-gradient(180deg, #0a0b0e 0%, #0c0e13 58%, #0a0b0e 100%);
+  background-repeat:no-repeat;
+  background-size:auto}
+html::after{content:"";position:fixed;inset:0;z-index:-4;pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='.045'/%3E%3C/svg%3E");
+  background-size:180px 180px}
+:where(.card, .panel, .preset, .tile){box-shadow:0 1px 0 rgba(240,217,179,.06) inset, 0 1px 2px rgba(0,0,0,.34), 0 18px 40px -30px rgba(0,0,0,.85)}
+</style>
+
 <body>
 <a class="skip" href="#main" data-i18n="skip">본문으로 건너뛰기</a>
 
