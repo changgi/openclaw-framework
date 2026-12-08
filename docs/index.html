@@ -42,7 +42,7 @@ html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
   --r:18px; --t:.26s;
 }
 body{margin:0;min-height:100%;background:var(--bg);color:var(--fg);font-family:var(--sans);font-size:17px;
-  line-height:1.75;letter-spacing:-.004em;word-break:keep-all;overflow-wrap:break-word;overflow-x:hidden;
+  line-height:1.75;letter-spacing:-.004em;word-break:keep-all;overflow-wrap:break-word;overflow-x:hidden;overflow-x:clip;
   -webkit-font-smoothing:antialiased}
 body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;
   background:
@@ -283,6 +283,8 @@ body::before{background:
   opacity:0;pointer-events:none;transition:opacity .2s ease}
 .toast[data-show="true"]{opacity:1}
 .toast[data-ok="false"]{border-color:rgba(240,160,138,.6);background:#1a110f;color:#f6ddd5}
+/* hub-nav(우하단 44px)과 겹치지 않게 좁은 화면에서는 토스트를 위로 올린다 */
+@media (max-width:1024px){.toast{bottom:calc(76px + env(safe-area-inset-bottom))}}
 </style>
 <link rel="canonical" href="https://openclaw.archives.ai.kr/">
 </head>
@@ -1307,5 +1309,6 @@ window.PKG_FILES = function (lang) {
   renderTables();
 })();
 </script>
+<script src="https://changgi.archives.ai.kr/hub/hub-nav.js" data-group="g4" defer></script>
 </body>
 </html>
