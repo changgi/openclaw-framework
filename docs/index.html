@@ -994,7 +994,17 @@ window.PKG_FILES = function (lang) {
     } catch (e) {}
   }
 
-  var initial = paramLang() || storedLang() || 'ko';
+  /* ?lang= → 저장값 → 접속 환경 자동 판별(Asia/Seoul 시간대 또는 ko* 브라우저 = 한국어, 그 외 = 영어) */
+  function autoLang() {
+    try {
+      var tz = '';
+      try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) { tz = ''; }
+      var nl = ((navigator.languages && navigator.languages[0]) || navigator.language || '').toLowerCase();
+      if (tz === 'Asia/Seoul' || nl.indexOf('ko') === 0) return 'ko';
+    } catch (e) { /* noop */ }
+    return 'en';
+  }
+  var initial = paramLang() || storedLang() || autoLang();
   apply(initial, { push: !!paramLang() });
 
   document.addEventListener('click', function (ev) {
