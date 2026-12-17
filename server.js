@@ -27,6 +27,7 @@ const { HybridRetriever }  = require("./lib/retrieval");
 const { PaperGenerator }   = require("./lib/paper-generator");
 const { createStreamHandler, createMultiAgentStreamHandler, createPaperStreamHandler, setupSSE, sendSSE } = require("./lib/streaming");
 const { TimelineAnalyzer } = require("./lib/timeline");
+const { safeJoinWithin } = require("./lib/safe-path");
 const { getDB } = require("./lib/db");
 const P = require("./lib/platform");
 
@@ -52,6 +53,34 @@ let cfg, bot, anthropic, app;
 
 // cfg.cron 안전 접근 — init() 이후에만 유효
 function getCronCfg() { return (cfg && cfg.cron) ? cfg.cron : {}; }
+
+// ── 쓰기 API 가드 ────────────────────────────────────────────────────────────
+// 워크스페이스 쓰기는 파일을 덮어쓸 수 있어, 같은 네트워크의 누구나 부를 수 있으면
+// 실행 코드를 심을 수 있다(원격 코드 실행). 로컬(루프백) 요청이거나
+// 관리자 토큰(config.json webhook.token 또는 ADMIN_TOKEN)을 제시해야 통과한다.
+function isLoopback(req) {
+  const ip = String(req.ip || req.socket?.remoteAddress || "");
+  return ip === "127.0.0.1" || ip === "::1" || ip === "::ffff:127.0.0.1";
+}
+
+function adminToken() {
+  return process.env.ADMIN_TOKEN || (cfg && cfg.webhook && cfg.webhook.token) || "";
+}
+
+function requireLocalOrAdmin(req, res, next) {
+  if (isLoopback(req)) return next();
+  const auth = String(req.headers.authorization || "");
+  const token = auth.replace(/^Bearer\s+/i, "").trim() || String(req.headers["x-admin-token"] || "").trim();
+  const expected = adminToken();
+  if (!expected) {
+    return res.status(403).json({ error: "원격 쓰기는 관리자 토큰(webhook.token · ADMIN_TOKEN)이 설정된 뒤에 허용됩니다" });
+  }
+  // 길이 차이로 끝나는 비교 시간을 줄이지 않게 해시 후 상수 시간 비교
+  const a = crypto.createHash("sha256").update(token).digest();
+  const b = crypto.createHash("sha256").update(expected).digest();
+  if (!crypto.timingSafeEqual(a, b)) return res.status(401).json({ error: "Unauthorized" });
+  next();
+}
 
 async function init() {
   cfg = await loadConfig();
@@ -81,10 +110,15 @@ async function init() {
   app.use(express.urlencoded({ extended: true }));
 
   // 대시보드 정적 파일 제공
-  app.use(require("express").static(path.join(__dirname)));
-  // http://localhost:18789 → dashboard.html
-  app.get("/dashboard", (req, res) => {
+  // 프로젝트 폴더 전체를 static 으로 열면 config.json(토큰·API 키)·sessions/·logs/ 까지
+  // 누구나 내려받을 수 있다. 공개할 파일만 이름으로 골라 내보낸다(lib/safe-path.js PUBLIC_FILES).
+  app.get(["/dashboard", "/dashboard.html"], (req, res) => {
     res.sendFile(path.join(__dirname, "dashboard.html"));
+  });
+  app.get("/favicon.ico", (req, res) => {
+    const ico = path.join(__dirname, "favicon.ico");
+    if (!fs.existsSync(ico)) return res.status(404).end();
+    res.sendFile(ico);
   });
 
   console.log("🦞 NARA-CLAW Gateway 초기화 완료");
@@ -1006,28 +1040,37 @@ function setupWorkspaceAPI() {
     }
   });
 
-  // 파일 읽기
+  // 파일 읽기 — 이름은 safeJoinWithin 으로 검사(../../config.json 같은 탈출 차단)
   app.get("/api/workspace/:file", async (req, res) => {
     try {
-      const content = await fs.readFile(path.join(wsDir, req.params.file), "utf8");
+      const target = safeJoinWithin(wsDir, req.params.file, { exts: [".md"] });
+      const content = await fs.readFile(target, "utf8");
       res.json({ file: req.params.file, content });
-    } catch {
+    } catch (err) {
+      if (err.code === "EUNSAFEPATH") return res.status(400).json({ error: err.message });
       res.status(404).json({ error: "파일을 찾을 수 없습니다" });
     }
   });
 
-  // 파일 쓰기
-  app.put("/api/workspace/:file", async (req, res) => {
+  // 파일 쓰기 — 경로 검사 + 쓰기는 로컬(루프백) 또는 관리자 토큰만
+  app.put("/api/workspace/:file", requireLocalOrAdmin, async (req, res) => {
     const { content } = req.body;
     if (!content) return res.status(400).json({ error: "content 필수" });
 
+    let target;
+    try {
+      target = safeJoinWithin(wsDir, req.params.file, { exts: [".md"] });
+    } catch (err) {
+      return res.status(400).json({ error: err.message });
+    }
+
     await fs.mkdir(wsDir, { recursive: true });
-    await fs.writeFile(path.join(wsDir, req.params.file), content, "utf8");
+    await fs.writeFile(target, content, "utf8");
     res.json({ status: "ok", file: req.params.file });
   });
 
-  // AI가 MEMORY.md 자동 업데이트
-  app.post("/api/workspace/memory/update", async (req, res) => {
+  // AI가 MEMORY.md 자동 업데이트 — 모델 호출·파일 쓰기가 있으므로 같은 가드
+  app.post("/api/workspace/memory/update", requireLocalOrAdmin, async (req, res) => {
     const { event } = req.body;
     if (!event) return res.status(400).json({ error: "event 필수" });
 

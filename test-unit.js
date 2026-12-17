@@ -1017,4 +1017,43 @@ process.stdout.write(`\n${B}${"─".repeat(44)}${N}\n`);
 process.stdout.write(`  ${G}통과: ${p}${N}  ${f>0?R:G}실패: ${f}${N}  ${D}전체: ${total}${N}\n\n`);
 if(f>0){process.exit(1);}
 else process.stdout.write(`${G}${B}  ✓ platform.js ${p}개 통과 — Soli Deo Gloria 🙏${N}\n\n`);
+
+// ── 11. lib/safe-path.js — 경로 순회 · 정적 공개 차단 (보안 회귀) ────────────
+process.stdout.write(`\n${B}${C}── lib/safe-path.js — 경로 순회 · 정적 공개 차단 ──${N}\n`);
+{
+  const A2 = require("assert");
+  const SP = require("./lib/safe-path");
+  let p2 = 0, f2 = 0;
+  const t2 = async (label, fn) => { try { await fn(); process.stdout.write(`  ${G}✓${N} ${label}\n`); p2++; }
+                                    catch (e) { process.stdout.write(`  ${R}✗${N} ${label}\n${D}    ${e.message}${N}\n`); f2++; } };
+
+  await t2("/api/workspace/:file — ../../config.json 탈출 차단", async () => {
+    for (const name of ["../../config.json", "..%2f..%2fconfig.json", "/etc/passwd", "a.md/../b", "..\\server.js"]) {
+      A2.throws(() => SP.safeJoinWithin("/tmp/ws", name), /허용되지 않은|벗어난/, `${name} 이 통과함`);
+    }
+  });
+
+  await t2("/api/workspace/:file — 정상 .md 는 통과", async () => {
+    A2.strictEqual(SP.safeJoinWithin("/tmp/ws", "MEMORY.md"), "/tmp/ws/MEMORY.md");
+    A2.strictEqual(SP.safeJoinWithin("/tmp/ws", "WORKSPACE.md"), "/tmp/ws/WORKSPACE.md");
+  });
+
+  await t2("/api/workspace/:file — .md 외 확장자 거부(.env · config.json)", async () => {
+    for (const name of [".env", "config.json", "server.js", "id_rsa"]) {
+      A2.throws(() => SP.safeJoinWithin("/tmp/ws", name), /허용되지 않은/, `${name} 이 통과함`);
+    }
+  });
+
+  await t2("정적 공개 허용목록 — config.json·server.js 는 공개 대상 아님", async () => {
+    A2.ok(SP.isPublicFile("dashboard.html"), "dashboard.html 은 공개");
+    for (const name of ["config.json", "server.js", ".env", "sessions/1.json", "logs/gateway.log"]) {
+      A2.ok(!SP.isPublicFile(name), `${name} 이 공개 목록에 있음`);
+    }
+  });
+
+  const total2 = p2 + f2;
+  process.stdout.write(`\n${B}${"─".repeat(44)}${N}\n`);
+  process.stdout.write(`  ${G}통과: ${p2}${N}  ${f2 > 0 ? R : G}실패: ${f2}${N}  ${D}전체: ${total2}${N}\n\n`);
+  if (f2 > 0) { process.exit(1); }
+}
 })();
