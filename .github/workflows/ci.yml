@@ -27,10 +27,10 @@ jobs:
 
     steps:
       - name: 저장소 받기
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Node.js ${{ matrix.node-version }} 설정
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
           node-version: ${{ matrix.node-version }}
           cache: npm
@@ -43,3 +43,4 @@ jobs:
 
       - name: HWPX 라이브러리 자체 테스트
         run: node lib/hwpx.js
+
