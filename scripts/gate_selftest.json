@@ -1,0 +1,62 @@
+{
+  "version": 1,
+  "_note": "게이트 결함 주입 자기시험 스펙 — openclaw-framework. '결함이 있을 때 빨강 / 없을 때 초록'을 한 쌍으로 둔다. 실행: python3 scripts/gate_selftest.py (scripts/ 기준 ../ 가 저장소 뿌리). 게이트는 node tests/security-gate.js (safe-path 경로 순회·정적 공개 허용목록 + server.js 쓰기 API 가드 배선, 의존성 없음). 실측(2026-12-19): 보안 게이트 통과 9 · 실패 0.",
+  "root": "..",
+  "timeout": 120,
+  "cases": [
+    {
+      "id": "clean-security-gate",
+      "why": "망가뜨리지 않은 상태에서 보안 게이트 9개(경로 순회 차단 · 확장자 거부 · 정적 공개 허용목록 · 쓰기 라우트 가드 배선 · express.static 부재 · requireLocalOrAdmin)가 초록인가",
+      "mutations": [],
+      "gate": "node tests/security-gate.js",
+      "expect": {
+        "exit": "zero"
+      }
+    },
+    {
+      "id": "workspace-put-admin-guard-removed",
+      "why": "PUT /api/workspace/:file 라우트에서 requireLocalOrAdmin 가드를 빼면(같은 네트워크의 누구나 워크스페이스 파일을 덮어쓰는 원격 코드 실행 회귀 · CWE-306/CWE-22) 게이트가 0이 아닌 코드로 멈추는가",
+      "mutations": [
+        {
+          "file": "server.js",
+          "find": "  app.put(\"/api/workspace/:file\", requireLocalOrAdmin, async (req, res) => {",
+          "replace": "  app.put(\"/api/workspace/:file\", async (req, res) => {"
+        }
+      ],
+      "gate": "node tests/security-gate.js",
+      "expect": {
+        "exit": "nonzero"
+      }
+    },
+    {
+      "id": "static-public-allowlist-widened",
+      "why": "정적 공개 허용목록(lib/safe-path.js PUBLIC_FILES)에 config.json 을 넣으면(토큰·API 키 파일 공개 회귀 · CWE-538) 게이트가 0이 아닌 코드로 멈추는가",
+      "mutations": [
+        {
+          "file": "lib/safe-path.js",
+          "find": "const PUBLIC_FILES = new Set([\"dashboard.html\", \"favicon.ico\"]);",
+          "replace": "const PUBLIC_FILES = new Set([\"dashboard.html\", \"favicon.ico\", \"config.json\"]);"
+        }
+      ],
+      "gate": "node tests/security-gate.js",
+      "expect": {
+        "exit": "nonzero"
+      }
+    },
+    {
+      "id": "safe-name-extension-check-removed",
+      "why": "파일 이름 확장자 허용 검사(.md 외 거부)를 빼면(.env·config.json·server.js 를 워크스페이스 API 로 읽고 쓰는 회귀 · CWE-22) 게이트가 0이 아닌 코드로 멈추는가",
+      "mutations": [
+        {
+          "file": "lib/safe-path.js",
+          "find": "    if (!exts.includes(ext)) {",
+          "replace": "    if (false) {"
+        }
+      ],
+      "gate": "node tests/security-gate.js",
+      "expect": {
+        "exit": "nonzero"
+      }
+    }
+  ]
+}

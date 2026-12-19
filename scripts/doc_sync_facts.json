@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "updated": "2026-12-19",
+  "note": "문서에 적힌 수치의 '지금 값'과 '지난 값'. 지난 값이 현재 주장으로 남아 있으면 scripts/verify_doc_sync.py 가 잡는다. 값은 README 와 저장소 실물에서 다시 잰 것만 적는다(2026-12-19).",
+  "scan": [
+    "README.md"
+  ],
+  "history_window_lines": 6,
+  "history_markers": [
+    "\\b20\\d{2}-\\d{2}-\\d{2}\\b",
+    "\\b20\\d{2}\\.\\s?\\d{2}\\.\\s?\\d{2}\\b",
+    "\\b20\\d{2}년\\s?\\d{1,2}월",
+    "\\b[0-9a-f]{7,40}\\b"
+  ],
+  "keep_marker": "doc-sync:keep",
+  "exempt_files": {},
+  "history_files": {},
+  "facts": [
+    {
+      "id": "lib-modules",
+      "project": "openclaw-framework",
+      "label": "핵심 라이브러리 수 (lib/*.js)",
+      "value": "12",
+      "as_of": "2026-12-19",
+      "source": "README 「핵심 라이브러리 | 12」 ↔ lib/*.js 파일 수 = 12 (safe-path.js 포함)",
+      "stale": [
+        "핵심 라이브러리 | 11",
+        "핵심 라이브러리 11"
+      ],
+      "severity": "fail",
+      "why": "lib/*.js 를 더하거나 빼면서 README 수를 안 고치면 어긋난다.",
+      "probe": {
+        "kind": "file_count",
+        "path": "lib/*.js"
+      }
+    },
+    {
+      "id": "mcp-servers",
+      "project": "openclaw-framework",
+      "label": "MCP 서버 수 (mcp/*/index.js)",
+      "value": "5",
+      "as_of": "2026-12-19",
+      "source": "README 「MCP 서버 | 5」 ↔ mcp/*/index.js 파일 수 = 5 (nara-data · nara-excavation · nara-media · nara-search · nara-vision)",
+      "stale": [
+        "MCP 서버 4",
+        "MCP 서버 6",
+        "MCP 서버 3"
+      ],
+      "severity": "fail",
+      "why": "MCP 서버를 더하거나 빼면서 README 수를 안 고치면 어긋난다.",
+      "probe": {
+        "kind": "file_count",
+        "path": "mcp/*/index.js"
+      }
+    },
+    {
+      "id": "unit-tests",
+      "project": "openclaw-framework",
+      "label": "오프라인 단위 테스트 수 (test-unit.js 의 await t(\"…\") · await t2(\"…\") 호출)",
+      "value": "110",
+      "as_of": "2026-12-19",
+      "source": "README 「단위 110 · 스모크 29」「110 단위 + 29 스모크」 ↔ test-unit.js await t(\"·await t2(\" 호출 = 95 + 15 = 110 (실측 실행: node test-unit.js → 통과 110 · 실패 0)",
+      "stale": [
+        "단위 71",
+        "71 단위",
+        "단위 72",
+        "단위 73"
+      ],
+      "severity": "fail",
+      "why": "단위 테스트를 더하거나 빼면서 README 수를 안 고치면 어긋난다.",
+      "probe": {
+        "kind": "regex_count",
+        "path": "test-unit.js",
+        "pattern": "await t2?\\(\""
+      }
+    }
+  ]
+}

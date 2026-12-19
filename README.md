@@ -1,7 +1,7 @@
 # 🦞 OpenClaw Framework — 로컬에서 도는 AI 에이전트 게이트웨이
 
 > **Node.js 에이전트 게이트웨이 + MCP 서버 5개 + 텔레그램 + 웹 대시보드**
-> Windows · macOS · Linux | 한 줄 설치 | 단위 71 · 스모크 29
+> Windows · macOS · Linux | 한 줄 설치 | 단위 110 · 스모크 29
 
 **전시 페이지** · https://openclaw.archives.ai.kr
 
@@ -31,10 +31,10 @@
 
 | 항목 | 값 |
 |---|---|
-| 핵심 라이브러리 | 11 (`hwpx` · `retrieval` · `timeline` · `paper` · `streaming` · `db` · `logger` · `platform` · `env` · `api-client` · `records-pipeline`) |
+| 핵심 라이브러리 | 12 (`hwpx` · `retrieval` · `timeline` · `paper` · `streaming` · `db` · `logger` · `platform` · `env` · `api-client` · `records-pipeline` · `safe-path`) |
 | MCP 서버 | 5 |
 | 자동화 스크립트 | 6 |
-| 테스트 | 71 단위 + 29 스모크 |
+| 테스트 | 110 단위 + 29 스모크 |
 | 패키지 파일 | 89 |
 
 ## 빠른 시작
@@ -64,7 +64,7 @@ cp config.json.example config.json
 ```
 server.js                 게이트웨이 (API·스트리밍·웹훅)
 telegram-bot.js           텔레그램 봇
-lib/                      핵심 라이브러리 11개
+lib/                      핵심 라이브러리 12개
 mcp/                      MCP 서버 5개
 scripts/                  수료증·이관·만료·논문·DB복구·스모크
 skills/ hooks/            에이전트 행동 정의
@@ -94,6 +94,16 @@ mkdir -p .github/workflows
 cp ci/github-workflows/ci.yml .github/workflows/ci.yml
 # workflows 권한이 있는 토큰(또는 GitHub 웹 편집기)으로 커밋·푸시
 ```
+
+## 🚦 게이트 (자기시험 · 문서 수치)
+
+```bash
+python3 scripts/gate_selftest.py            # 게이트 자기시험 — 결함을 넣어 실제로 멈추는지(4케이스)
+python3 scripts/verify_doc_sync.py --gate   # 문서–코드 수치 동기화 — 지난 값이 현재 주장으로 남으면 실패
+```
+
+`scripts/gate_selftest.json` 이 `node tests/security-gate.js`(safe-path 경로 순회·정적 공개 허용목록 + server.js 쓰기 API 가드 배선 9검사, 의존성 없음)를 결함 주입 대상으로 삼는다(워크스페이스 쓰기 가드 해제 · 정적 공개 허용목록 확대 · 파일 이름 확장자 검사 해제).
+문서 수치는 `scripts/doc_sync_facts.json`(핵심 라이브러리 12개 · MCP 서버 5개 · 단위 테스트 110개)을 저장소 실물과 대조한다.
 
 ## 출처
 
