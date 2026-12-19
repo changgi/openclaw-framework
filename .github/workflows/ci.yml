@@ -44,3 +44,8 @@ jobs:
       - name: HWPX 라이브러리 자체 테스트
         run: node lib/hwpx.js
 
+      - name: 게이트 자기시험 (결함 주입 — 실제로 멈추는가)
+        run: python3 scripts/gate_selftest.py
+
+      - name: 문서–코드 수치 동기화
+        run: python3 scripts/verify_doc_sync.py --gate
