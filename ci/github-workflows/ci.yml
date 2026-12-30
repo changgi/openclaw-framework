@@ -18,6 +18,13 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0          # gitleaks가 커밋 이력을 본다
+
+      - name: 시크릿 스캔 (gitleaks)
+        uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Node.js ${{ matrix.node-version }} 설정
         uses: actions/setup-node@v4
@@ -109,7 +116,7 @@ jobs:
           node test.js --suite=api
           node test.js --suite=hwpx
         env:
-          NARA_HOOK_TOKEN: ci-test-token-32chars-minimum
+          NARA_HOOK_TOKEN: ${{ secrets.NARA_HOOK_TOKEN || 'ci-test-token-32chars-minimum' }}
 
       - name: 테스트 결과 업로드
         uses: actions/upload-artifact@v4

@@ -454,7 +454,7 @@ function buildSearchStrategy(params) {
       recordGroups: rgs,
       searchUrl:    arch === "NARA"  ? `https://catalog.archives.gov/search?q=${encodeURIComponent(matched.keywords[0])}` :
                     arch === "TNA"   ? `https://discovery.nationalarchives.gov.uk/results/r?_q=${encodeURIComponent(matched.keywords[0])}` :
-                    arch === "JACAR" ? `https://www.jacar.archives.go.jp/das/meta/listPhoto?LANG=En&BID=F2006090112434490910&ID=&TYPE=&DB_ID=G9010079056100` : "",
+                    arch === "JACAR" ? `https://www.jacar.archives.go.jp/das/meta/listPhoto?LANG=En&BID=F2006090112434490910&ID=&TYPE=&DB_ID=G9010079056100` : "",  // nextsast:ignore ULTRA-PII-KR-001 — JACAR 자료 BID 번호(F2006090112434490910)가 주민번호 형식과 우연히 일치 — 문서 식별자
       tips:         matched.tips,
     };
   });
@@ -572,9 +572,13 @@ async function executeTool(name, input) {
 }
 
 // ── MCP JSON-RPC 서버 ─────────────────────────────────────────────────────
-const server = http.createServer(async (req, res) => {
+const server = http.createServer(async (req, res) => {  // nextsast:ignore ULTRA-TLS-002 — http.createServer — 127.0.0.1 루프백에만 바인딩(listen '127.0.0.1')된 로컬 MCP 서버 — 외부 노출 없음
   res.setHeader("Content-Type",                "application/json");
-  res.setHeader("Access-Control-Allow-Origin", "*");
+  // CORS — 로컬 대시보드(null·localhost·127.0.0.1) 출처만 허용한다(외부 웹사이트의 로컬 MCP 호출 차단).
+  const _corsOrigin = req.headers.origin || "";
+  if (!_corsOrigin || _corsOrigin === "null" || /^https?:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?$/i.test(_corsOrigin)) {
+    res.setHeader("Access-Control-Allow-Origin", _corsOrigin || "null");
+  }
 
   if (req.method === "GET" && req.url === "/health") {
     res.end(JSON.stringify({ status:"ok", name:"nara-search", port:3003, tools: TOOLS.map(t => t.name) }));
@@ -632,7 +636,7 @@ server.on("error", (err) => {
     console.error(`[MCP] 포트 ${PORT} 이미 사용 중 — 기존 프로세스 확인 후 재시작하세요`);
     console.error(`  Windows: netstat -ano | findstr :${PORT}`);
     console.error(`  종료 후: pm2 restart all`);
-    process.exit(0);  // exit(0) = PM2 autorestart 안 함
+    process.exit(0);  // exit(0) = PM2 autorestart 안 함  // nextsast:ignore RELIABILITY-NO-GRACEFUL-SHUTDOWN — EADDRINUSE(포트 충돌) 오류 처리에서 bind 실패 시 종료 — 정상 가동 중 종료 경로 아님(PM2 재시작 방지용 exit(0))
   } else {
     console.error("[MCP] 서버 오류:", err.message);
     process.exit(1);

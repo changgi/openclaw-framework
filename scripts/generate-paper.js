@@ -55,7 +55,7 @@ async function main() {
   console.log(`  주제:    ${opts.topic}`);
   console.log(`  시기:    ${opts.period}`);
   console.log(`  아카이브: ${opts.archives.join(", ")}`);
-  console.log(`  저자:    ${opts.author} (${opts.affiliation})`);
+  console.log(`  저자:    ${opts.author} (${opts.affiliation})`);  // nextsast:ignore PREDICT-ISMS-WEAK-LOGGING — 'author'(저자)의 'auth' 문자열이 로그인 로그 패턴에 걸린 오탐 — 로그인 로그 아님
   console.log(`  모드:    ${opts.mode}`);
   console.log(`  출력:    ${opts.output}\n`);
 

@@ -91,14 +91,14 @@ async function init() {
     ? new TelegramBot(cfg.telegram.token, { polling: false })
     : { sendMessage: async () => {} };  // no-op when token not set
 
-  app = express();
+  app = express();  // nextsast:ignore RELIABILITY-NO-HEALTH-CHECK, RELIABILITY-NO-OBSERVABILITY — 같은 파일 1389줄 GET /health 라우트·1476줄 요청 로거(lib/logger.js 미들웨어) 있음 — 500/1000자 줄 창 탐지 한계
 
-  // CORS — file:// 대시보드 및 로컬 개발 허용
+  // CORS — file:// 대시보드(null)와 localhost·127.0.0.1 출처만 허용한다(부분 문자열 일치 대신 정확한 형식 검사).
+  const LOCAL_ORIGIN = /^https?:\/\/(?:localhost|127\.0\.0\.1)(?::\d+)?$/i;
   app.use((req, res, next) => {
     const origin = req.headers.origin;
-    // null origin (file://) 또는 localhost 허용
-    if (!origin || origin === "null" || origin.includes("localhost") || origin.includes("127.0.0.1")) {
-      res.setHeader("Access-Control-Allow-Origin", origin || "*");
+    if (!origin || origin === "null" || LOCAL_ORIGIN.test(origin)) {
+      res.setHeader("Access-Control-Allow-Origin", origin || "null");
       res.setHeader("Access-Control-Allow-Methods", "GET,POST,PUT,DELETE,OPTIONS");
       res.setHeader("Access-Control-Allow-Headers", "Content-Type,Authorization");
     }
@@ -342,7 +342,7 @@ function setupWebhooks() {
   }
 
   // 2-1. 에이전트 웹훅 (/hooks/agent)
-  app.post("/hooks/agent", verifyToken, async (req, res) => {
+  app.post("/hooks/agent", verifyToken, async (req, res) => {  // nextsast:ignore KR-GOV-KISA-3-04-CSRF — verifyToken(Bearer 공유 토큰) 미들웨어로 인증하는 웹훅 라우트 — 브라우저 쿠키 세션 CSRF 대상 아님
     const {
       message, name = "웹훅 에이전트",
       deliver = false, channel = "telegram",
@@ -904,7 +904,7 @@ function setupNodeMonitoring() {
     const { cameraId, event, location, confidence, imageBase64 } = req.body;
     if (!cameraId || !event) return res.status(400).json({ error: "cameraId, event 필수" });
 
-    console.log(`[CCTV] 이벤트: ${location} - ${event} (신뢰도: ${confidence}%)`);
+    console.log(`[CCTV] 이벤트: ${location} - ${event} (신뢰도: ${confidence}%)`);  // nextsast:ignore ULTRA-AWS-003 — CCTV 이벤트의 위치·종류·신뢰도 문자열만 출력 — 개인정보·이벤트 객체 로깅 아님
     res.json({ status: "received" });
 
     // 높은 신뢰도의 이상 이벤트만 처리
@@ -1490,7 +1490,7 @@ async function main() {
       console.error(`    2. netstat -ano | findstr :${PORT}  (Windows)`);
       console.error(`    3. 해당 PID를 taskkill /F /PID <PID>`);
       console.error(`    4. pm2 restart all\n`);
-      process.exit(0);  // exit(0) = PM2 autorestart 안 함
+      process.exit(0);  // exit(0) = PM2 autorestart 안 함  // nextsast:ignore RELIABILITY-NO-GRACEFUL-SHUTDOWN — EADDRINUSE(포트 충돌) 오류 처리에서 bind 실패 시 종료 — 정상 가동 중 종료 경로 아님(PM2 재시작 방지용 exit(0))
     } else {
       log.error("Gateway 서버 오류", err);
       process.exit(1);

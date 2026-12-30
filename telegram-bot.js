@@ -454,7 +454,7 @@ async function startBot() {
                 ].join("\n");
                 sendTelegram(chatId, lines);
               }
-            }).catch(() => {});
+            }).catch(() => {});  // nextsast:ignore KR-GOV-KISA-4-03-EXCEPT-001 — 텔레그램 알림 전송 약속의 거부를 무시 — 봇 응답 흐름 보호
 
           } catch (e) {
             fileContext += `\n\nHWPX 파싱 실패: ${e.message}`;
